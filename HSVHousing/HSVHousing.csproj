@@ -310,6 +310,9 @@
     <Content Include="Models\HSVHousingModel.edmx.diagram">
       <DependentUpon>HSVHousingModel.edmx</DependentUpon>
     </Content>
+    <Content Include="Areas\Admin\Views\Dashboard\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\ContentModeration\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\UserManagement\Index.cshtml" />
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\jquery-3.4.1.js" />
     <Content Include="Scripts\jquery-3.4.1.min.js" />
@@ -352,10 +355,7 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Areas\Admin\Data\" />
-    <Folder Include="Areas\Admin\Views\ContentModeration\" />
-    <Folder Include="Areas\Admin\Views\Dashboard\" />
     <Folder Include="Areas\Admin\Views\Shared\" />
-    <Folder Include="Areas\Admin\Views\UserManagement\" />
     <Folder Include="bin\roslyn\" />
     <Folder Include="Content\assets\img\Avatars\" />
     <Folder Include="Views\Base\" />

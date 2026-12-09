@@ -49,7 +49,6 @@ namespace HSVHousing.Controllers
                 }
                 else
                 {
-                    Session.Clear();
                     FormsAuthentication.SetAuthCookie(user.Email, false);
                     Session["UserID"] = user.UserID;
                     Session["FullName"] = user.FullName;

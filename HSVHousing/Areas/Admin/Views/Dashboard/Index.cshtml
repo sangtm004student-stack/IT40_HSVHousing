@@ -1,0 +1,99 @@
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-header">
+    <h1>Dashboard</h1>
+    <p>Chào mừng đến Admin Panel</p>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Total Users</h5>
+                <p class="card-text display-6" id="totalUsers">-</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-home fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Active Listings</h5>
+                <p class="card-text display-6" id="totalListings">-</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Total Reviews</h5>
+                <p class="card-text display-6" id="totalReviews">-</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-ban fa-3x text-danger mb-3"></i>
+                <h5 class="card-title">Banned Users</h5>
+                <p class="card-text display-6" id="bannedUsers">-</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Recent Users</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentUsers">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load dashboard statistics
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('@Url.Action("GetStatistics", "Dashboard", new { area = "Admin" })')
+            .then(response => response.json())
+            .then(data => {
+                const totalUsersEl = document.getElementById('totalUsers') as HTMLElement;
+                const totalListingsEl = document.getElementById('totalListings') as HTMLElement;
+                const totalReviewsEl = document.getElementById('totalReviews') as HTMLElement;
+                const bannedUsersEl = document.getElementById('bannedUsers') as HTMLElement;
+
+                if (totalUsersEl) totalUsersEl.textContent = data.totalUsers;
+                if (totalListingsEl) totalListingsEl.textContent = data.totalListings;
+                if (totalReviewsEl) totalReviewsEl.textContent = data.totalReviews;
+                if (bannedUsersEl) bannedUsersEl.textContent = data.bannedUsers;
+            })
+            .catch(error => console.error('Error:', error));
+    });
+</script>

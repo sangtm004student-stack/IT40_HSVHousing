@@ -3,6 +3,15 @@
 {
     @* Nếu đã đăng nhập, hiển thị lời chào và nút Đăng xuất *@
     <ul class="nav align-items-center">
+        @* Hiển thị Admin Panel link nếu user là Admin (RoleID = 1) *@
+        @if (Session["RoleID"] != null && (int)Session["RoleID"] == 1)
+        {
+            <li class="nav-item">
+                <a href="@Url.Action("Index", "Dashboard", new { area = "Admin" })" title="Admin Panel" class="nav-link">
+                    <i class="fas fa-shield-alt"></i> Admin Panel
+                </a>
+            </li>
+        }
         <li class="nav-item">
             <a href="@Url.Action("Index", "Manage")" title="Quản lý tài khoản" class="nav-link">
                 Chào, @Session["FullName"]!

@@ -1,0 +1,154 @@
+@{
+    ViewBag.Title = "User Management";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="content-header">
+    <h1>User Management</h1>
+    <p>Manage all users in the system</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Users List</h5>
+            <input type="text" id="searchInput" class="form-control w-25" placeholder="Search users...">
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="usersTable">
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center" id="pagination">
+    </ul>
+</nav>
+
+<!-- User Edit Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="editFullName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editEmail" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="editPhone">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="editStatus">
+                            <option value="1">Active</option>
+                            <option value="0">Banned</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveUserBtn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    const pageSize = 10;
+
+    function loadUsers(page = 1) {
+        fetch(`@Url.Action("GetUsers", "UserManagement", new { area = "Admin" })?page=${page}&pageSize=${pageSize}`)
+            .then(response => response.json())
+            .then(data => {
+                displayUsers(data.users);
+                displayPagination(data.totalPages, page);
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function displayUsers(users) {
+        const tbody = document.getElementById('usersTable');
+        if (users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">No users found</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = users.map(user => `
+            <tr>
+                <td>${user.userID}</td>
+                <td>${user.fullName}</td>
+                <td>${user.email}</td>
+                <td>${user.phoneNumber || '-'}</td>
+                <td><span class="badge bg-${user.roleID === 1 ? 'danger' : user.roleID === 2 ? 'warning' : 'info'}">${user.roleName}</span></td>
+                <td><span class="badge bg-${user.isActive ? 'success' : 'danger'}">${user.isActive ? 'Active' : 'Banned'}</span></td>
+                <td>${new Date(user.createdAt).toLocaleDateString('vi-VN')}</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" onclick="editUser(${user.userID})">Edit</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.userID})">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function displayPagination(totalPages, currentPage) {
+        const pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+            li.innerHTML = `<a class="page-link" href="#" onclick="loadUsers(${i}); return false;">${i}</a>`;
+            pagination.appendChild(li);
+        }
+    }
+
+    function editUser(userId) {
+        // TODO: Load user data and show modal
+        alert('Edit functionality coming soon');
+    }
+
+    function deleteUser(userId) {
+        if (confirm('Are you sure you want to delete this user?')) {
+            // TODO: Call delete API
+            alert('Delete functionality coming soon');
+        }
+    }
+
+    // Load users on page load
+    loadUsers();
+
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        // TODO: Implement search
+    });
+</script>
