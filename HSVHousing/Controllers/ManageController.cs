@@ -1,7 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.Entity;
+using System.IO;
 using System.Linq;
 using System.Net;
+using System.Web;
 using System.Web.Mvc;
 using HSVHousing.Models;
 
@@ -97,17 +100,53 @@ namespace HSVHousing.Controllers
             return View(myListings);
         }
 
+        private void PopulateListingDropdowns(ListingFormViewModel viewModel, int? districtId = null, int? wardId = null, int? categoryId = null)
+        {
+            viewModel.CategoryList = new SelectList(db.Categories.OrderBy(c => c.CategoryName), "CategoryID", "CategoryName", categoryId);
+            viewModel.DistrictList = new SelectList(db.Districts.OrderBy(d => d.DistrictName), "DistrictID", "DistrictName", districtId);
+
+            var wardsQuery = db.Wards.AsQueryable();
+            if (districtId.HasValue && districtId.Value > 0)
+            {
+                wardsQuery = wardsQuery.Where(w => w.DistrictID == districtId.Value);
+            }
+            viewModel.WardList = new SelectList(wardsQuery.OrderBy(w => w.WardName), "WardID", "WardName", wardId);
+            viewModel.AvailableAmenities = db.Amenities.OrderBy(a => a.AmenityName).ToList();
+        }
+
+        private void SaveListingImages(int listingId, IEnumerable<HttpPostedFileBase> files)
+        {
+            if (files == null) return;
+            string relativePath = "~/Uploads/Listings/";
+            string physicalPath = Server.MapPath(relativePath);
+            if (!Directory.Exists(physicalPath)) Directory.CreateDirectory(physicalPath);
+
+            bool hasPrimary = db.ListingImages.Any(i => i.ListingID == listingId && i.IsPrimary);
+            foreach (var file in files)
+            {
+                if (file != null && file.ContentLength > 0)
+                {
+                    string uniqueName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                    file.SaveAs(Path.Combine(physicalPath, uniqueName));
+                    db.ListingImages.Add(new ListingImage
+                    {
+                        ListingID = listingId,
+                        ImagePath = relativePath + uniqueName,
+                        IsPrimary = !hasPrimary
+                    });
+                    hasPrimary = true;
+                }
+            }
+        }
+
         // GET: /Manage/CreateListing
         // Hiển thị form để đăng tin mới.
         public ActionResult CreateListing()
         {
             if (Convert.ToInt32(Session["RoleID"]) != 2) return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
 
-            var viewModel = new ListingFormViewModel
-            {
-                CategoryList = new SelectList(db.Categories, "CategoryID", "CategoryName"),
-                WardList = new SelectList(db.Wards, "WardID", "WardName")
-            };
+            var viewModel = new ListingFormViewModel();
+            PopulateListingDropdowns(viewModel);
             return View(viewModel);
         }
 
@@ -126,7 +165,8 @@ namespace HSVHousing.Controllers
                     Title = viewModel.Title,
                     Description = viewModel.Description,
                     Price = viewModel.Price,
-                    Area = (float)viewModel.Area, // Ép kiểu từ double (ViewModel) về float (Model)
+                    Area = (float)viewModel.Area,
+                    MaxOccupancy = viewModel.MaxOccupancy,
                     AddressStreet = viewModel.AddressStreet,
                     WardID = viewModel.WardID,
                     CategoryID = viewModel.CategoryID,
@@ -136,15 +176,26 @@ namespace HSVHousing.Controllers
                     ViewCount = 0
                 };
 
+                if (viewModel.SelectedAmenityIds != null && viewModel.SelectedAmenityIds.Any())
+                {
+                    var amenities = db.Amenities.Where(a => viewModel.SelectedAmenityIds.Contains(a.AmenityID)).ToList();
+                    foreach (var amenity in amenities)
+                    {
+                        newListing.Amenities.Add(amenity);
+                    }
+                }
+
                 db.Listings.Add(newListing);
                 db.SaveChanges();
+
+                SaveListingImages(newListing.ListingID, viewModel.ImageFiles);
+                db.SaveChanges();
+
                 TempData["SuccessMessage"] = "Đăng tin thành công! Tin của bạn đang chờ phê duyệt.";
                 return RedirectToAction("MyListings");
             }
 
-            // Nếu có lỗi, nạp lại dropdown và trả về view để người dùng sửa
-            viewModel.CategoryList = new SelectList(db.Categories, "CategoryID", "CategoryName", viewModel.CategoryID);
-            viewModel.WardList = new SelectList(db.Wards, "WardID", "WardName", viewModel.WardID);
+            PopulateListingDropdowns(viewModel, viewModel.DistrictID, viewModel.WardID, viewModel.CategoryID);
             return View(viewModel);
         }
 
@@ -153,7 +204,11 @@ namespace HSVHousing.Controllers
         public ActionResult EditListing(int? id)
         {
             if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            Listing listing = db.Listings.Find(id);
+            Listing listing = db.Listings
+                .Include(l => l.Ward)
+                .Include(l => l.Amenities)
+                .Include(l => l.ListingImages)
+                .FirstOrDefault(l => l.ListingID == id);
             if (listing == null) return HttpNotFound();
 
             var currentUserId = Convert.ToInt32(Session["UserID"]);
@@ -165,14 +220,18 @@ namespace HSVHousing.Controllers
                 Title = listing.Title,
                 Description = listing.Description,
                 Price = listing.Price,
-                Area = (double)listing.Area, // Ép kiểu từ float (Model) sang double (ViewModel)
+                Area = (double)listing.Area,
+                MaxOccupancy = listing.MaxOccupancy,
                 AddressStreet = listing.AddressStreet,
+                DistrictID = listing.Ward != null ? (int?)listing.Ward.DistrictID : null,
                 WardID = listing.WardID,
                 CategoryID = listing.CategoryID,
-                CategoryList = new SelectList(db.Categories, "CategoryID", "CategoryName", listing.CategoryID),
-                WardList = new SelectList(db.Wards, "WardID", "WardName", listing.WardID)
+                IsRented = listing.Status == 3,
+                SelectedAmenityIds = listing.Amenities.Select(a => a.AmenityID).ToList(),
+                ExistingImages = listing.ListingImages.ToList()
             };
 
+            PopulateListingDropdowns(viewModel, viewModel.DistrictID, listing.WardID, listing.CategoryID);
             return View(viewModel);
         }
 
@@ -182,32 +241,61 @@ namespace HSVHousing.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult EditListing(ListingFormViewModel viewModel)
         {
+            var listingToUpdate = db.Listings
+                .Include(l => l.Amenities)
+                .Include(l => l.ListingImages)
+                .FirstOrDefault(l => l.ListingID == viewModel.ListingID);
+            if (listingToUpdate == null) return HttpNotFound();
+
+            var currentUserId = Convert.ToInt32(Session["UserID"]);
+            if (listingToUpdate.UserID != currentUserId) return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
+
             if (ModelState.IsValid)
             {
-                var listingToUpdate = db.Listings.Find(viewModel.ListingID);
-                if (listingToUpdate == null) return HttpNotFound();
-
-                var currentUserId = Convert.ToInt32(Session["UserID"]);
-                if (listingToUpdate.UserID != currentUserId) return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
-
                 listingToUpdate.Title = viewModel.Title;
                 listingToUpdate.Description = viewModel.Description;
                 listingToUpdate.Price = viewModel.Price;
                 listingToUpdate.Area = (float)viewModel.Area;
+                listingToUpdate.MaxOccupancy = viewModel.MaxOccupancy;
                 listingToUpdate.AddressStreet = viewModel.AddressStreet;
                 listingToUpdate.WardID = viewModel.WardID;
                 listingToUpdate.CategoryID = viewModel.CategoryID;
-                listingToUpdate.Status = 0; // Gửi duyệt lại sau khi sửa
+                listingToUpdate.Status = viewModel.IsRented ? 3 : 0; // 3 = Đã cho thuê, hoặc gửi duyệt lại
                 listingToUpdate.LastModified = DateTime.Now;
 
-                db.Entry(listingToUpdate).State = EntityState.Modified;
+                // Cập nhật tiện ích
+                listingToUpdate.Amenities.Clear();
+                if (viewModel.SelectedAmenityIds != null && viewModel.SelectedAmenityIds.Any())
+                {
+                    var selectedAmenities = db.Amenities.Where(a => viewModel.SelectedAmenityIds.Contains(a.AmenityID)).ToList();
+                    foreach (var amenity in selectedAmenities)
+                    {
+                        listingToUpdate.Amenities.Add(amenity);
+                    }
+                }
+
+                // Xóa các ảnh được chọn xóa
+                if (viewModel.DeleteImageIds != null && viewModel.DeleteImageIds.Any())
+                {
+                    var imagesToDelete = listingToUpdate.ListingImages.Where(i => viewModel.DeleteImageIds.Contains(i.ImageID)).ToList();
+                    foreach (var img in imagesToDelete)
+                    {
+                        db.ListingImages.Remove(img);
+                    }
+                }
+
+                // Lưu ảnh mới nếu có
+                SaveListingImages(listingToUpdate.ListingID, viewModel.ImageFiles);
+
                 db.SaveChanges();
-                TempData["SuccessMessage"] = "Cập nhật thành công! Tin đã được gửi để duyệt lại.";
+                TempData["SuccessMessage"] = viewModel.IsRented
+                    ? "Đã cập nhật trạng thái Đã cho thuê!"
+                    : "Cập nhật thành công! Tin đã được gửi để duyệt lại.";
                 return RedirectToAction("MyListings");
             }
 
-            viewModel.CategoryList = new SelectList(db.Categories, "CategoryID", "CategoryName", viewModel.CategoryID);
-            viewModel.WardList = new SelectList(db.Wards, "WardID", "WardName", viewModel.WardID);
+            viewModel.ExistingImages = listingToUpdate.ListingImages.ToList();
+            PopulateListingDropdowns(viewModel, viewModel.DistrictID, viewModel.WardID, viewModel.CategoryID);
             return View(viewModel);
         }
 

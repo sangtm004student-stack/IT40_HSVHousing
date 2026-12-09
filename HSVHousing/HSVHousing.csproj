@@ -225,7 +225,6 @@
     <Compile Include="Models\Ward.cs">
       <DependentUpon>HSVHousingModel.tt</DependentUpon>
     </Compile>
-    <Compile Include="obj\Debug\.NETFramework,Version=v4.8.AssemblyAttributes.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -276,6 +275,7 @@
     <Content Include="Content\reset.css" />
     <Content Include="Content\style.css" />
     <Content Include="Content\admin.css" />
+    <Content Include="Content\public-ui.css" />
     <Content Include="favicon.ico" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
@@ -290,25 +290,9 @@
       <DependentUpon>HSVHousingModel.edmx</DependentUpon>
       <LastGenOutput>HSVHousingModel.cs</LastGenOutput>
     </Content>
-    <Content Include="obj\Debug\HSVHousing.csproj.FileListAbsolute.txt" />
-    <Content Include="obj\Debug\TempPE\Models.HSVHousingDBEntities %28HSVHousing%29.Context.cs.dll" />
-    <Content Include="obj\Debug\TempPE\Models.HSVHousingDBEntities %28HSVHousing%29.cs.dll" />
-    <Content Include="obj\Debug\TempPE\Models.HSVHousingDBEntities %28HSVHousing%29.Designer.cs.dll" />
-    <Content Include="obj\Debug\TempPE\Models.HSVHousingModel.Context.cs.dll" />
-    <Content Include="obj\Debug\TempPE\Models.HSVHousingModel.cs.dll" />
-    <Content Include="obj\Debug\TempPE\Models.HSVHousingModel.Designer.cs.dll" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Areas\Admin\Views\web.config" />
-    <Content Include="obj\Debug\DesignTimeResolveAssemblyReferencesInput.cache" />
-    <Content Include="obj\Debug\edmxResourcesToEmbed\Models\HSVHousingDBEntities %28HSVHousing%29.csdl" />
-    <Content Include="obj\Debug\edmxResourcesToEmbed\Models\HSVHousingDBEntities %28HSVHousing%29.msl" />
-    <Content Include="obj\Debug\edmxResourcesToEmbed\Models\HSVHousingDBEntities %28HSVHousing%29.ssdl" />
-    <Content Include="obj\Debug\edmxResourcesToEmbed\Models\HSVHousingModel.csdl" />
-    <Content Include="obj\Debug\edmxResourcesToEmbed\Models\HSVHousingModel.msl" />
-    <Content Include="obj\Debug\edmxResourcesToEmbed\Models\HSVHousingModel.ssdl" />
-    <Content Include="obj\Debug\HSVHousing.csproj.AssemblyReference.cache" />
-    <Content Include="obj\Debug\HSVHousing.csproj.CoreCompileInputs.cache" />
     <EntityDeploy Include="Models\HSVHousingModel.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>HSVHousingModel.Designer.cs</LastGenOutput>

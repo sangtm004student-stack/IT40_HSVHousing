@@ -6,27 +6,166 @@
 }
 
 <div class="container my-5">
-    <div class="create-listing-form-card">
-        <h2 class="text-center mb-4">@ViewBag.Title</h2>
-        @using (Html.BeginForm())
-        {
-            @Html.AntiForgeryToken()
-            @Html.HiddenFor(model => model.ListingID)
-            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="create-listing-form-card">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                    <div>
+                        <h2 class="fw-bold mb-1">@ViewBag.Title</h2>
+                        <p class="text-secondary mb-0">Cập nhật thông tin chi tiết, tiện ích, hình ảnh và trạng thái cho thuê</p>
+                    </div>
+                    <a href="@Url.Action("MyListings", "Manage")" class="btn btn-secondary-cta">
+                        <i class="fas fa-arrow-left me-1"></i> Quay lại
+                    </a>
+                </div>
 
-            @* Form tương tự như CreateListing.cshtml *@
-            <div class="mb-3">
-                @Html.LabelFor(model => model.Title, new { @class = "form-label" })
-                @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
+                @using (Html.BeginForm("EditListing", "Manage", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model => model.ListingID)
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.Title, new { @class = "form-label fw-semibold" })
+                        @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.CategoryID, new { @class = "form-label fw-semibold" })
+                            @Html.DropDownListFor(model => model.CategoryID, Model.CategoryList, "Chọn loại nhà trọ", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(model => model.CategoryID, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.DistrictID, new { @class = "form-label fw-semibold" })
+                            @Html.DropDownListFor(model => model.DistrictID, Model.DistrictList, "Chọn Quận/Huyện", new { @class = "form-select", id = "districtDropdown" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.WardID, new { @class = "form-label fw-semibold" })
+                            @Html.DropDownListFor(model => model.WardID, Model.WardList, "Chọn Phường/Xã", new { @class = "form-select", id = "wardDropdown" })
+                            @Html.ValidationMessageFor(model => model.WardID, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.AddressStreet, new { @class = "form-label fw-semibold" })
+                        @Html.EditorFor(model => model.AddressStreet, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.AddressStreet, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.Price, new { @class = "form-label fw-semibold" })
+                            @Html.EditorFor(model => model.Price, new { htmlAttributes = new { @class = "form-control", type = "number", min = "100000", step = "50000" } })
+                            @Html.ValidationMessageFor(model => model.Price, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.Area, new { @class = "form-label fw-semibold" })
+                            @Html.EditorFor(model => model.Area, new { htmlAttributes = new { @class = "form-control", type = "number", min = "1", step = "0.5" } })
+                            @Html.ValidationMessageFor(model => model.Area, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.LabelFor(model => model.MaxOccupancy, new { @class = "form-label fw-semibold" })
+                            @Html.EditorFor(model => model.MaxOccupancy, new { htmlAttributes = new { @class = "form-control", type = "number", min = "1", max = "50" } })
+                            @Html.ValidationMessageFor(model => model.MaxOccupancy, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tiện ích đi kèm</label>
+                        <div class="row g-2 p-3 bg-light rounded-3 border">
+                            @if (Model.AvailableAmenities != null)
+                            {
+                                foreach (var amenity in Model.AvailableAmenities)
+                                {
+                                    var isChecked = Model.SelectedAmenityIds != null && Model.SelectedAmenityIds.Contains(amenity.AmenityID);
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="SelectedAmenityIds" value="@amenity.AmenityID" id="amenity_@amenity.AmenityID" @(isChecked ? "checked" : "") />
+                                            <label class="form-check-label" for="amenity_@amenity.AmenityID">
+                                                <i class="fas @(amenity.IconClass ?? "fa-check") text-primary me-1"></i> @amenity.AmenityName
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    if (Model.ExistingImages != null && Model.ExistingImages.Any())
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Hình ảnh hiện tại (tích chọn để xóa)</label>
+                            <div class="row g-3">
+                                @foreach (var img in Model.ExistingImages)
+                                {
+                                    <div class="col-6 col-sm-4 col-md-3">
+                                        <div class="border rounded-3 p-2 bg-light text-center">
+                                            <img src="@Url.Content(img.ImagePath)" alt="Listing image" class="img-fluid rounded mb-2" style="height: 100px; width: 100%; object-fit: cover;" />
+                                            <div class="form-check d-inline-block">
+                                                <input class="form-check-input" type="checkbox" name="DeleteImageIds" value="@img.ImageID" id="del_img_@img.ImageID" />
+                                                <label class="form-check-label small text-danger" for="del_img_@img.ImageID">Xóa ảnh</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Thêm hình ảnh mới</label>
+                        <input type="file" name="ImageFiles" class="form-control" accept="image/*" multiple />
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(model => model.Description, new { @class = "form-label fw-semibold" })
+                        @Html.TextAreaFor(model => model.Description, new { @class = "form-control", rows = 6 })
+                        @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded-3 border">
+                        <div class="form-check form-switch">
+                            @Html.CheckBoxFor(model => model.IsRented, new { @class = "form-check-input", id = "isRentedSwitch" })
+                            <label class="form-check-label fw-semibold" for="isRentedSwitch">
+                                Đánh dấu phòng đã cho thuê (tạm ẩn khỏi kết quả tìm phòng trống)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        @Html.ActionLink("Hủy", "MyListings", null, new { @class = "btn btn-secondary-cta" })
+                        <button type="submit" class="btn btn-primary-cta px-4">
+                            <i class="fas fa-save me-1"></i> Lưu thay đổi
+                        </button>
+                    </div>
+                }
             </div>
-
-            @* Các trường input khác tương tự CreateListing *@
-
-            <div class="text-center mt-4">
-                <input type="submit" value="Lưu thay đổi" class="btn btn-primary-cta btn-lg" />
-                @Html.ActionLink("Hủy", "MyListings", null, new { @class = "btn btn-secondary-cta btn-lg ms-3" })
-            </div>
-        }
+        </div>
     </div>
 </div>
+
+@section scripts {
+<script>
+    $(document).ready(function () {
+        $('#districtDropdown').on('change', function () {
+            var districtId = $(this).val();
+            var wardDropdown = $('#wardDropdown');
+            wardDropdown.empty().append('<option value="">-- Đang tải... --</option>');
+
+            if (!districtId) {
+                wardDropdown.empty().append('<option value="">Chọn Phường/Xã</option>');
+                return;
+            }
+
+            $.getJSON('@Url.Action("GetWardsByDistrict", "Home")', { districtId: districtId }, function (data) {
+                wardDropdown.empty().append('<option value="">Chọn Phường/Xã</option>');
+                $.each(data, function (i, item) {
+                    wardDropdown.append($('<option></option>').val(item.Value).text(item.Text));
+                });
+            });
+        });
+    });
+</script>
+}

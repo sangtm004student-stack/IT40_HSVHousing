@@ -1,65 +1,137 @@
 ﻿@model HSVHousing.Models.BlogPost
 @{
-    ViewBag.Title = "Tạo Bài Viết Blog Mới";
+    ViewBag.Title = "Tạo bài viết Blog mới";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1><i class="fas fa-plus-circle text-primary me-2"></i> Tạo Bài Viết Blog</h1>
-            <p class="text-muted mb-0">Soạn và xuất bản bài viết mới</p>
-        </div>
-        <a href="@Url.Action("Index", "BlogPosts", new { area = "Admin" })" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-1"></i> Quay lại
-        </a>
+<style>
+    .ck-editor__editable {
+        min-height: 360px;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+    .ck.ck-editor__main > .ck-editor__editable:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    }
+    .ck.ck-toolbar {
+        border-color: var(--border-strong) !important;
+        background: var(--surface-muted) !important;
+        border-top-left-radius: 6px !important;
+        border-top-right-radius: 6px !important;
+    }
+    .ck.ck-editor__main > .ck-editor__editable {
+        border-color: var(--border-strong) !important;
+        border-bottom-left-radius: 6px !important;
+        border-bottom-right-radius: 6px !important;
+    }
+</style>
+
+<div class="admin-page-header">
+    <div>
+        <h1>Tạo bài viết Blog</h1>
+        <p>Soạn thảo nội dung chuyên nghiệp với trình soạn thảo trực quan</p>
     </div>
+    <a href="@Url.Action("Index", "BlogPosts", new { area = "Admin" })" class="btn btn-light border">
+        <i class="fas fa-arrow-left me-1"></i> Quay lại
+    </a>
+</div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            @using (Html.BeginForm("Create", "BlogPosts", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
-            {
-                @Html.AntiForgeryToken()
-                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+<div class="ui-card">
+    <div class="ui-card-body p-4">
+        @using (Html.BeginForm("Create", "BlogPosts", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data", id = "blogForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
 
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Tiêu đề <span class="text-danger">*</span></label>
-                    @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "Nhập tiêu đề bài viết...", required = "required" })
-                    @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger small" })
-                </div>
+            <div class="mb-3">
+                <label class="form-label">Tiêu đề <span class="text-danger">*</span></label>
+                @Html.TextBoxFor(m => m.Title, new { @class = "form-control form-control-lg", placeholder = "Nhập tiêu đề bài viết...", required = "required" })
+                @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger small" })
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Tóm tắt ngắn (Excerpt)</label>
-                    @Html.TextAreaFor(m => m.Excerpt, new { @class = "form-control", rows = 2, placeholder = "Đoạn mô tả ngắn hiển thị ở danh sách..." })
-                </div>
+            <div class="mb-3">
+                <label class="form-label">Tóm tắt ngắn (Excerpt)</label>
+                @Html.TextAreaFor(m => m.Excerpt, new { @class = "form-control", rows = 2, placeholder = "Đoạn mô tả ngắn hiển thị ở danh sách bài viết..." })
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label fw-bold">Nội dung <span class="text-danger">*</span></label>
-                    @Html.TextAreaFor(m => m.Content, new { @class = "form-control", rows = 10, placeholder = "Nhập nội dung chi tiết bài viết...", required = "required" })
-                    @Html.ValidationMessageFor(m => m.Content, "", new { @class = "text-danger small" })
-                </div>
+            <div class="mb-3">
+                <label class="form-label">Nội dung bài viết <span class="text-danger">*</span></label>
+                @Html.TextAreaFor(m => m.Content, new { @class = "form-control", id = "ContentEditor" })
+                <div id="contentError" class="text-danger small mt-1 d-none">Vui lòng nhập nội dung bài viết.</div>
+                @Html.ValidationMessageFor(m => m.Content, "", new { @class = "text-danger small" })
+            </div>
 
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Ảnh đại diện</label>
-                        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Ảnh đại diện</label>
+                    <input type="file" name="imageFile" id="imageFileInput" class="form-control" accept="image/*" />
+                    <div id="imagePreviewWrapper" class="mt-2 d-none">
+                        <img id="imagePreview" src="#" alt="Preview" style="max-height: 140px; border-radius: 8px; border: 1px solid var(--border);" />
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold">Trạng thái</label>
-                        <select name="Status" class="form-select">
-                            <option value="1" selected>Xuất bản ngay</option>
-                            <option value="0">Lưu nháp</option>
-                        </select>
-                    </div>
                 </div>
+                <div class="col-md-6">
+                    <label class="form-label">Trạng thái</label>
+                    <select name="Status" class="form-select">
+                        <option value="1" selected>Xuất bản ngay</option>
+                        <option value="0">Lưu nháp</option>
+                    </select>
+                </div>
+            </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="fas fa-save me-1"></i> Lưu bài viết
-                    </button>
-                    <a href="@Url.Action("Index", "BlogPosts", new { area = "Admin" })" class="btn btn-light px-4">Hủy</a>
-                </div>
-            }
-        </div>
+            <div class="d-flex gap-2 pt-2 border-top">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fas fa-save me-1"></i> Lưu bài viết
+                </button>
+                <a href="@Url.Action("Index", "BlogPosts", new { area = "Admin" })" class="btn btn-light border px-4">Hủy</a>
+            </div>
+        }
     </div>
 </div>
+
+@section scripts {
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script>
+    let blogEditor;
+    ClassicEditor
+        .create(document.querySelector('#ContentEditor'), {
+            toolbar: [
+                'heading', '|',
+                'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|',
+                'blockQuote', 'insertTable', 'undo', 'redo'
+            ],
+            placeholder: 'Viết nội dung bài viết tại đây...'
+        })
+        .then(editor => {
+            blogEditor = editor;
+        })
+        .catch(error => {
+            console.error(error);
+        });
+
+    $('#blogForm').on('submit', function (e) {
+        if (blogEditor) {
+            const data = blogEditor.getData();
+            $('#ContentEditor').val(data);
+            if (!data.replace(/<[^>]*>/g, '').trim()) {
+                e.preventDefault();
+                $('#contentError').removeClass('d-none');
+                return false;
+            }
+            $('#contentError').addClass('d-none');
+        }
+    });
+
+    $('#imageFileInput').on('change', function () {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                $('#imagePreview').attr('src', e.target.result);
+                $('#imagePreviewWrapper').removeClass('d-none');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+}

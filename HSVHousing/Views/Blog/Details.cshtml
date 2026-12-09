@@ -1,36 +1,45 @@
 ﻿@model HSVHousing.Models.BlogPost
+@using System.Text.RegularExpressions
 
 @{
     ViewBag.Title = Model.Title;
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var rawContent = Model.Content ?? "";
+    var isHtml = Regex.IsMatch(rawContent, @"<\s*(p|h[1-6]|div|ul|ol|li|blockquote|table|br)\b", RegexOptions.IgnoreCase);
 }
 
 <main class="container my-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <article class="blog-post-detail">
-                <header class="mb-4">
-                    <h1 class="h2 mb-3">@Model.Title</h1>
-                    <div class="text-note">
-                        <span>Đăng bởi: <strong>@(Model.User?.FullName ?? "Admin")</strong></span>
-                        <span class="mx-2">|</span>
-                        <span>Ngày đăng: @Model.CreatedAt.ToString("dd/MM/yyyy")</span>
+            <article class="blog-post-detail bg-white border rounded-4 p-4 p-md-5 shadow-sm">
+                <header class="mb-4 pb-3 border-bottom">
+                    <h1 class="h2 fw-bold mb-3">@Model.Title</h1>
+                    <div class="text-note d-flex flex-wrap align-items-center gap-3">
+                        <span><i class="fas fa-user-circle text-primary me-1"></i> <strong>@(Model.User?.FullName ?? "Admin")</strong></span>
+                        <span><i class="far fa-calendar-alt me-1"></i> @Model.CreatedAt.ToString("dd/MM/yyyy")</span>
                     </div>
                 </header>
 
                 @if (!string.IsNullOrEmpty(Model.ImagePath))
                 {
-                    <img src="@Url.Content(Model.ImagePath)" alt="@Model.Title" class="img-fluid rounded mb-4">
+                    <img src="@Url.Content(Model.ImagePath)" alt="@Model.Title" class="img-fluid rounded-3 mb-4 w-100" style="max-height: 420px; object-fit: cover;">
                 }
 
-                <div class="blog-post-content">
-                    @Html.Raw(Model.Content.Replace(Environment.NewLine, "<br />"))
+                <div class="blog-post-content lh-lg">
+                    @if (isHtml)
+                    {
+                        @Html.Raw(rawContent)
+                    }
+                    else
+                    {
+                        @Html.Raw(rawContent.Replace(Environment.NewLine, "<br />"))
+                    }
                 </div>
 
-                <hr class="my-5">
+                <hr class="my-4">
 
                 <a href="@Url.Action("Index", "Blog")" class="btn btn-secondary-cta">
-                    <i class="fas fa-arrow-left me-2"></i> Quay lại
+                    <i class="fas fa-arrow-left me-2"></i> Quay lại danh sách
                 </a>
             </article>
         </div>

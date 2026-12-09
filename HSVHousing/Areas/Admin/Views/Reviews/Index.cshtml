@@ -168,10 +168,10 @@ function displayReviews(reviews) {
             <tr>
                 <td class="text-muted fw-semibold">#${review.ReviewID}</td>
                 <td class="fw-medium">${review.UserName}</td>
-                <td><span class="text-truncate d-inline-block" style="max-width: 200px;" title="${review.ListingTitle}">${review.ListingTitle}</span></td>
-                <td><span class="text-warning">${generateStars(review.Rating)}</span></td>
-                <td><span class="text-truncate d-inline-block" style="max-width: 260px;" title="${review.Comment || ''}">${review.Comment || '<span class="text-muted fst-italic">Không có bình luận</span>'}</span></td>
-                <td class="text-muted">${review.CreatedAt}</td>
+                <td><span class="text-truncate d-inline-block" style="max-width: 170px;" title="${review.ListingTitle}">${review.ListingTitle}</span></td>
+                <td class="text-nowrap"><span class="text-warning text-nowrap d-inline-flex gap-1">${generateStars(review.Rating)}</span></td>
+                <td><span class="text-truncate d-inline-block" style="max-width: 200px;" title="${review.Comment || ''}">${review.Comment || '<span class="text-muted fst-italic">Không có bình luận</span>'}</span></td>
+                <td class="text-muted text-nowrap">${review.CreatedAt}</td>
                 <td class="text-center">
                     <button class="ui-action-btn danger" onclick="deleteReview(${review.ReviewID})" title="Xóa">
                         <i class="fas fa-trash"></i>

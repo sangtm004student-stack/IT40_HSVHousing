@@ -3,60 +3,168 @@
 @{
     ViewBag.Title = "Quản lý Tin đăng";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var totalCount = Model != null ? Model.Count() : 0;
+    var approvedCount = Model != null ? Model.Count(x => x.Status == 1) : 0;
+    var pendingCount = Model != null ? Model.Count(x => x.Status == 0) : 0;
 }
 
 <div class="container my-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>@ViewBag.Title</h2>
-        @Html.ActionLink("Đăng tin mới", "CreateListing", "Manage", null, new { @class = "btn btn-primary-cta" })
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Quản lý Tin đăng</h2>
+            <p class="text-secondary mb-0">Theo dõi trạng thái, chỉnh sửa hoặc đăng thêm phòng trọ mới</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("EditProfile", "Manage")" class="btn btn-secondary-cta">
+                <i class="fas fa-user-cog me-1"></i> Hồ sơ cá nhân
+            </a>
+            <a href="@Url.Action("CreateListing", "Manage")" class="btn btn-primary-cta">
+                <i class="fas fa-plus me-1"></i> Đăng tin mới
+            </a>
+        </div>
     </div>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     }
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Tiêu đề</th>
-                    <th>Loại tin</th>
-                    <th>Giá</th>
-                    <th>Trạng thái</th>
-                    <th>Ngày đăng</th>
-                    <th style="width: 15%;"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>
-                            <a href="@Url.Action("Details", "Listing", new { id = item.ListingID })" target="_blank">
-                                @Html.DisplayFor(modelItem => item.Title)
-                            </a>
-                        </td>
-                        <td>@Html.DisplayFor(modelItem => item.Category.CategoryName)</td>
-                        <td>@item.Price.ToString("N0") đ</td>
-                        <td>
-                            @if (item.Status == 0)
-                            {<span class="badge bg-warning text-dark">Chờ duyệt</span> }
-                            else if (item.Status == 1)
-                            { <span class="badge bg-success">Đã duyệt</span> }
-                            else if (item.Status == 2)
-                            { <span class="badge bg-danger">Bị từ chối</span> }
-                            else if (item.Status == 3)
-                            { <span class="badge bg-secondary">Đã cho thuê</span>}
-                        </td>
-                        <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td>
-                        <td class="text-center">
-                            @Html.ActionLink("Sửa", "EditListing", new { id = item.ListingID }, new { @class = "btn btn-sm btn-outline-primary" })
-                            @Html.ActionLink("Xóa", "DeleteListing", new { id = item.ListingID }, new { @class = "btn btn-sm btn-outline-danger" })
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="bg-white border rounded-4 p-3 shadow-sm d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:46px;height:46px;background:#eff6ff;color:#2563eb;">
+                    <i class="fas fa-home fs-5"></i>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold lh-1">@totalCount</div>
+                    <div class="text-secondary small mt-1">Tổng tin đăng</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="bg-white border rounded-4 p-3 shadow-sm d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:46px;height:46px;background:#dcfce7;color:#16a34a;">
+                    <i class="fas fa-check-circle fs-5"></i>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold lh-1">@approvedCount</div>
+                    <div class="text-secondary small mt-1">Đã duyệt</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="bg-white border rounded-4 p-3 shadow-sm d-flex align-items-center gap-3">
+                <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:46px;height:46px;background:#fef3c7;color:#d97706;">
+                    <i class="fas fa-clock fs-5"></i>
+                </div>
+                <div>
+                    <div class="fs-4 fw-bold lh-1">@pendingCount</div>
+                    <div class="text-secondary small mt-1">Chờ duyệt</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Listings Table Card -->
+    <div class="bg-white border rounded-4 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-semibold">Danh sách phòng trọ của bạn</h5>
+            <span class="badge bg-light text-dark border rounded-pill px-3 py-2">@totalCount tin</span>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4 py-3">Tiêu đề</th>
+                            <th class="py-3">Loại tin</th>
+                            <th class="py-3">Giá thuê</th>
+                            <th class="py-3">Trạng thái</th>
+                            <th class="py-3">Ngày đăng</th>
+                            <th class="pe-4 py-3 text-center" style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <a href="@Url.Action("Details", "Listing", new { id = item.ListingID })" target="_blank"
+                                       class="fw-semibold text-dark text-decoration-none d-inline-block text-truncate"
+                                       style="max-width: 320px;" title="@item.Title">
+                                        @item.Title
+                                    </a>
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-medium">
+                                        @(item.Category?.CategoryName)
+                                    </span>
+                                </td>
+                                <td class="py-3 fw-bold text-primary text-nowrap">
+                                    @item.Price.ToString("N0") đ
+                                </td>
+                                <td class="py-3 text-nowrap">
+                                    @if (item.Status == 0)
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2" style="background:#fef3c7;color:#92400e;">Chờ duyệt</span>
+                                    }
+                                    else if (item.Status == 1)
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2" style="background:#dcfce7;color:#166534;">Đã duyệt</span>
+                                    }
+                                    else if (item.Status == 2)
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2" style="background:#fee2e2;color:#991b1b;">Bị từ chối</span>
+                                    }
+                                    else if (item.Status == 3)
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2" style="background:#f1f5f9;color:#475569;">Đã cho thuê</span>
+                                    }
+                                </td>
+                                <td class="py-3 text-secondary text-nowrap">
+                                    @item.CreatedAt.ToString("dd/MM/yyyy")
+                                </td>
+                                <td class="pe-4 py-3 text-center text-nowrap">
+                                    <div class="d-inline-flex gap-1">
+                                        @if (item.Status == 1)
+                                        {
+                                            <a href="@Url.Action("Details", "Listing", new { id = item.ListingID })" target="_blank"
+                                               class="btn btn-sm btn-light border" title="Xem tin">
+                                                <i class="fas fa-eye text-secondary"></i>
+                                            </a>
+                                        }
+                                        <a href="@Url.Action("EditListing", new { id = item.ListingID })"
+                                           class="btn btn-sm btn-light border" title="Chỉnh sửa">
+                                            <i class="fas fa-edit text-primary"></i>
+                                        </a>
+                                        <a href="@Url.Action("DeleteListing", new { id = item.ListingID })"
+                                           class="btn btn-sm btn-light border" title="Xóa">
+                                            <i class="fas fa-trash text-danger"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 px-3">
+                <i class="fas fa-folder-open text-secondary mb-3" style="font-size: 40px; opacity: 0.5;"></i>
+                <h5 class="fw-semibold">Bạn chưa có tin đăng nào</h5>
+                <p class="text-secondary mb-4">Hãy bắt đầu đăng tin phòng trọ đầu tiên để tiếp cận hàng nghìn sinh viên.</p>
+                <a href="@Url.Action("CreateListing", "Manage")" class="btn btn-primary-cta">
+                    <i class="fas fa-plus me-1"></i> Đăng tin ngay
+                </a>
+            </div>
+        }
     </div>
 </div>
