@@ -1,0 +1,260 @@
+﻿@{
+    ViewBag.Title = "Quản lý tin tìm bạn ở ghép";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h1>Quản lý tin tìm bạn ở ghép</h1>
+        <p>Duyệt và kiểm soát các bài đăng tìm bạn ở ghép của sinh viên</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon primary"><i class="fas fa-list"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statTotal">0</h4>
+                <p>Tổng tin</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon warning"><i class="fas fa-clock"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statPending">0</h4>
+                <p>Chờ duyệt</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon success"><i class="fas fa-check-circle"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statApproved">0</h4>
+                <p>Đã duyệt</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon danger"><i class="fas fa-times-circle"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statRejected">0</h4>
+                <p>Từ chối</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="ui-card mb-4">
+    <div class="ui-card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Trạng thái</label>
+                <select class="form-select" id="statusFilter">
+                    <option value="">Tất cả</option>
+                    <option value="0">Chờ duyệt</option>
+                    <option value="1">Đã duyệt</option>
+                    <option value="2">Từ chối</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Tìm kiếm</label>
+                <input type="text" class="form-control" id="searchInput" placeholder="Tìm theo tiêu đề, người đăng, khu vực...">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" onclick="loadRoommatePosts(1)">
+                    <i class="fas fa-search me-1"></i> Tìm kiếm
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Roommate Posts Table -->
+<div class="ui-card">
+    <div class="ui-card-header">
+        <h5>Danh sách tin tìm bạn</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table ui-table">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">ID</th>
+                    <th>Tiêu đề</th>
+                    <th>Người đăng</th>
+                    <th>Khu vực</th>
+                    <th>Giới tính</th>
+                    <th>Bình luận</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày đăng</th>
+                    <th class="text-center" style="width: 150px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="roommatePostsTable">
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-5">
+                        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                        Đang tải dữ liệu...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center" id="pagination"></ul>
+</nav>
+
+@section scripts {
+<script>
+let currentPage = 1;
+const pageSize = 10;
+
+$(document).ready(function() {
+    loadRoommatePosts(1);
+
+    $('#statusFilter').change(function() {
+        loadRoommatePosts(1);
+    });
+});
+
+function loadRoommatePosts(page) {
+    currentPage = page;
+    const status = $('#statusFilter').val();
+    const search = $('#searchInput').val();
+
+    $.ajax({
+        url: '@Url.Action("GetPosts", "RoommatePosts", new { area = "Admin" })',
+        type: 'GET',
+        data: {
+            status: status || null,
+            search: search || '',
+            page: page,
+            pageSize: pageSize
+        },
+        success: function(data) {
+            displayRoommatePosts(data.data);
+            displayPagination(data.totalPages, page);
+            if (data.stats) {
+                $('#statTotal').text(data.stats.total);
+                $('#statPending').text(data.stats.pending);
+                $('#statApproved').text(data.stats.approved);
+                $('#statRejected').text(data.stats.rejected);
+            }
+        },
+        error: function() {
+            $('#roommatePostsTable').html('<tr><td colspan="9" class="text-center text-danger py-4">Lỗi khi tải dữ liệu!</td></tr>');
+        }
+    });
+}
+
+function displayRoommatePosts(posts) {
+    const tbody = $('#roommatePostsTable');
+
+    if (!posts || posts.length === 0) {
+        tbody.html('<tr><td colspan="9" class="text-center text-muted py-4">Không có tin nào</td></tr>');
+        return;
+    }
+
+    const html = posts.map(post => {
+        return `
+            <tr>
+                <td class="text-muted fw-semibold">#${post.PostID}</td>
+                <td><div class="fw-medium text-truncate" style="max-width: 240px;" title="${post.Title}">${post.Title}</div></td>
+                <td>${post.UserName}</td>
+                <td>${post.DesiredArea || '<span class="text-muted">N/A</span>'}</td>
+                <td>${getGenderBadge(post.GenderPreference)}</td>
+                <td><span class="ui-badge ui-badge-info">${post.CommentCount}</span></td>
+                <td>${getStatusBadge(post.Status)}</td>
+                <td class="text-muted">${post.CreatedAt}</td>
+                <td class="text-center">${getActionButtons(post)}</td>
+            </tr>
+        `;
+    }).join('');
+
+    tbody.html(html);
+}
+
+function getStatusBadge(status) {
+    const badges = {
+        0: '<span class="ui-badge ui-badge-warning">Chờ duyệt</span>',
+        1: '<span class="ui-badge ui-badge-success">Đã duyệt</span>',
+        2: '<span class="ui-badge ui-badge-danger">Từ chối</span>'
+    };
+    return badges[status] || '<span class="ui-badge ui-badge-neutral">Unknown</span>';
+}
+
+function getGenderBadge(gender) {
+    if (gender === 'Nam') return '<span class="ui-badge ui-badge-info">Nam</span>';
+    if (gender === 'Nữ') return '<span class="ui-badge ui-badge-danger">Nữ</span>';
+    return `<span class="ui-badge ui-badge-neutral">${gender || 'Bất kỳ'}</span>`;
+}
+
+function getActionButtons(post) {
+    let buttons = `<button class="ui-action-btn view" onclick="viewPost(${post.PostID})" title="Xem"><i class="fas fa-eye"></i></button>`;
+    if (post.Status === 0) {
+        buttons += `
+            <button class="ui-action-btn approve" onclick="approvePost(${post.PostID})" title="Duyệt"><i class="fas fa-check"></i></button>
+            <button class="ui-action-btn warn" onclick="rejectPost(${post.PostID})" title="Từ chối"><i class="fas fa-times"></i></button>
+        `;
+    }
+    buttons += `<button class="ui-action-btn danger" onclick="deletePost(${post.PostID})" title="Xóa"><i class="fas fa-trash"></i></button>`;
+    return `<div class="ui-action-group">${buttons}</div>`;
+}
+
+function viewPost() {
+    window.open('@Url.Action("Index", "Roommate", new { area = "" })', '_blank');
+}
+
+function approvePost(postId) {
+    if (confirm('Bạn có chắc muốn duyệt tin này?')) {
+        $.post('@Url.Action("Approve", "RoommatePosts", new { area = "Admin" })', { id: postId })
+            .done(function(res) { alert(res.message); if (res.success) loadRoommatePosts(currentPage); })
+            .fail(function() { alert('Lỗi khi duyệt tin!'); });
+    }
+}
+
+function rejectPost(postId) {
+    if (confirm('Bạn có chắc muốn từ chối tin này?')) {
+        $.post('@Url.Action("Reject", "RoommatePosts", new { area = "Admin" })', { id: postId })
+            .done(function(res) { alert(res.message); if (res.success) loadRoommatePosts(currentPage); })
+            .fail(function() { alert('Lỗi khi từ chối tin!'); });
+    }
+}
+
+function deletePost(postId) {
+    if (confirm('Bạn có chắc muốn XÓA VĨNH VIỄN tin này?\n\nHành động này không thể hoàn tác!')) {
+        $.post('@Url.Action("Delete", "RoommatePosts", new { area = "Admin" })', { id: postId })
+            .done(function(res) { alert(res.message); if (res.success) loadRoommatePosts(currentPage); })
+            .fail(function() { alert('Lỗi khi xóa tin!'); });
+    }
+}
+
+function displayPagination(totalPages, currentPage) {
+    const pagination = $('#pagination');
+    pagination.empty();
+    if (totalPages <= 1) return;
+
+    pagination.append(`<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadRoommatePosts(${currentPage - 1}); return false;"><i class="fas fa-chevron-left"></i></a></li>`);
+    for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+            pagination.append(`<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="loadRoommatePosts(${i}); return false;">${i}</a></li>`);
+        } else if (i === currentPage - 3 || i === currentPage + 3) {
+            pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        }
+    }
+    pagination.append(`<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadRoommatePosts(${currentPage + 1}); return false;"><i class="fas fa-chevron-right"></i></a></li>`);
+}
+
+$('#searchInput').on('keypress', function(e) {
+    if (e.which === 13) loadRoommatePosts(1);
+});
+</script>
+}

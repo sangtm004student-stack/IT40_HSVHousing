@@ -1,0 +1,193 @@
+﻿@{
+    ViewBag.Title = "BCrypt Hash Generator";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewBag.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 50px 0;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .alert {
+            border-radius: 10px;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">🔐 BCrypt Hash Generator</h3>
+                        <small>Tool tạo password hash cho HSVHousing Admin</small>
+                    </div>
+                    <div class="card-body">
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger">
+                                <strong>❌ Lỗi:</strong> @ViewBag.Error
+                            </div>
+                        }
+
+                        @if (ViewBag.Success == true)
+                        {
+                            <div class="alert alert-success">
+                                <h5>✅ Password Hash đã được tạo thành công!</h5>
+                                <hr>
+                                <p><strong>Password gốc:</strong> <code>@ViewBag.Password</code></p>
+                                <p><strong>BCrypt Hash:</strong></p>
+                                <pre>@ViewBag.Hash</pre>
+                                
+                                <hr>
+                                <h5>📋 SQL Script để cập nhật:</h5>
+                                <pre>@ViewBag.SqlUpdate</pre>
+                                
+                                <div class="alert alert-info mt-3">
+                                    <strong>📝 Hướng dẫn:</strong>
+                                    <ol class="mb-0">
+                                        <li>Copy SQL script ở trên</li>
+                                        <li>Mở SQL Server Management Studio</li>
+                                        <li>Chọn database HSVHousingDB</li>
+                                        <li>Paste và chạy script</li>
+                                        <li>Thử đăng nhập với password mới</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        }
+
+                        @if (ViewBag.VerifyResult != null)
+                        {
+                            <div class="alert @(ViewBag.VerifyResult.Contains("KHỚP") ? "alert-success" : "alert-danger")">
+                                <h5>Kết quả kiểm tra: @ViewBag.VerifyResult</h5>
+                                <p><strong>Password:</strong> <code>@ViewBag.Password</code></p>
+                                <p><strong>Hash:</strong> <code>@ViewBag.Hash</code></p>
+                            </div>
+                        }
+
+                        <!-- Generate Hash Form -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">
+                                        <h5 class="mb-0">🔨 Tạo Hash Mới</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        @using (Html.BeginForm("Generate", "HashGenerator", FormMethod.Post))
+                                        {
+                                            <div class="mb-3">
+                                                <label class="form-label">Nhập password:</label>
+                                                <input type="text" name="password" class="form-control" placeholder="Ví dụ: Admin@123" required>
+                                                <small class="text-muted">Nên dùng password mạnh (chữ hoa, chữ thường, số, ký tự đặc biệt)</small>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="bi bi-arrow-right-circle"></i> Generate Hash
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">
+                                        <h5 class="mb-0">✔️ Kiểm Tra Hash</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        @using (Html.BeginForm("Verify", "HashGenerator", FormMethod.Post))
+                                        {
+                                            <div class="mb-3">
+                                                <label class="form-label">Password:</label>
+                                                <input type="text" name="password" class="form-control" placeholder="Nhập password" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Hash cần kiểm tra:</label>
+                                                <textarea name="hash" class="form-control" rows="3" placeholder="Paste BCrypt hash vào đây" required></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <i class="bi bi-check-circle"></i> Verify
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <strong>⚠️ CẢNH BÁO BẢO MẬT:</strong>
+                            <ul class="mb-0">
+                                <li>Controller này chỉ dùng để setup ban đầu</li>
+                                <li>Sau khi tạo password xong, hãy <strong>XÓA</strong> file <code>HashGeneratorController.cs</code></li>
+                                <li>KHÔNG deploy controller này lên production!</li>
+                            </ul>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="@Url.Action("Login", "Account")" class="btn btn-outline-primary">
+                                ← Quay lại trang đăng nhập
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Reference -->
+                <div class="card mt-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">📚 Quick Reference - Tài khoản mặc định</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Password gợi ý</th>
+                                    <th>RoleID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-danger">Admin</span></td>
+                                    <td>admin@hsvhousing.com</td>
+                                    <td><code>Admin@123</code></td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-warning">Landlord</span></td>
+                                    <td>landlord@test.com</td>
+                                    <td><code>Landlord@123</code></td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-info">Student</span></td>
+                                    <td>student@test.com</td>
+                                    <td><code>Student@123</code></td>
+                                    <td>3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

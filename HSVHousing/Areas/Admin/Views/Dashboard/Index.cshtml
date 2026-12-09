@@ -1,268 +1,169 @@
-@{
-    ViewBag.Title = "Admin Dashboard";
+﻿@{
+    ViewBag.Title = "Tổng quan hệ thống";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="admin-dashboard">
-    <h1 class="mb-4">📊 Dashboard</h1>
+<div class="admin-page-header">
+    <div>
+        <h1>Tổng quan hệ thống</h1>
+        <p>Theo dõi số liệu hoạt động và truy cập nhanh các phân hệ quản trị</p>
+    </div>
+</div>
 
-    <!-- Stats Grid -->
-    <div class="row g-4">
-        <!-- Users Stats -->
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card users-card">
-                <div class="stat-icon">👥</div>
-                <div class="stat-content">
-                    <h3 id="totalUsers">0</h3>
-                    <p>Tổng Người Dùng</p>
-                </div>
+<!-- Stats Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon primary"><i class="fas fa-users"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="totalUsers">0</h3>
+                <p>Tổng người dùng</p>
             </div>
         </div>
-
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card active-card">
-                <div class="stat-icon">✅</div>
-                <div class="stat-content">
-                    <h3 id="activeUsers">0</h3>
-                    <p>Người Dùng Hoạt Động</p>
-                </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon success"><i class="fas fa-user-check"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="activeUsers">0</h3>
+                <p>Đang hoạt động</p>
             </div>
         </div>
-
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card banned-card">
-                <div class="stat-icon">🚫</div>
-                <div class="stat-content">
-                    <h3 id="bannedUsers">0</h3>
-                    <p>Người Dùng Bị Khóa</p>
-                </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon danger"><i class="fas fa-user-slash"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="bannedUsers">0</h3>
+                <p>Tài khoản bị khóa</p>
             </div>
         </div>
-
-        <!-- Listings Stats -->
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card listings-card">
-                <div class="stat-icon">🏠</div>
-                <div class="stat-content">
-                    <h3 id="totalListings">0</h3>
-                    <p>Tổng Tin Đăng</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card pending-card">
-                <div class="stat-icon">⏳</div>
-                <div class="stat-content">
-                    <h3 id="pendingListings">0</h3>
-                    <p>Chờ Duyệt</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card approved-card">
-                <div class="stat-icon">📋</div>
-                <div class="stat-content">
-                    <h3 id="approvedListings">0</h3>
-                    <p>Đã Duyệt</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Reviews Stats -->
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card reviews-card">
-                <div class="stat-icon">⭐</div>
-                <div class="stat-content">
-                    <h3 id="totalReviews">0</h3>
-                    <p>Tổng Đánh Giá</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card rating-card">
-                <div class="stat-icon">📈</div>
-                <div class="stat-content">
-                    <h3 id="avgRating">0</h3>
-                    <p>Điểm TB/5.0</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Roommate Stats -->
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card roommate-card">
-                <div class="stat-icon">🤝</div>
-                <div class="stat-content">
-                    <h3 id="totalRoommatePosts">0</h3>
-                    <p>Tin Tìm Bạn Ở Ghép</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card comments-card">
-                <div class="stat-icon">💬</div>
-                <div class="stat-content">
-                    <h3 id="totalComments">0</h3>
-                    <p>Bình Luận Roommate</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Blog Stats -->
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card blog-card">
-                <div class="stat-icon">📰</div>
-                <div class="stat-content">
-                    <h3 id="totalBlogPosts">0</h3>
-                    <p>Bài Viết Blog</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Revenue (placeholder for future) -->
-        <div class="col-lg-3 col-md-6">
-            <div class="stat-card revenue-card">
-                <div class="stat-icon">💰</div>
-                <div class="stat-content">
-                    <h3 id="totalRevenue">0</h3>
-                    <p>Giá Trị Thuê</p>
-                </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon info"><i class="fas fa-home"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="totalListings">0</h3>
+                <p>Tổng tin nhà trọ</p>
             </div>
         </div>
     </div>
 
-    <!-- Quick Links -->
-    <div class="row mt-5">
-        <div class="col-12">
-            <h3 class="mb-3">🔗 Quản Lý Nhanh</h3>
-            <div class="quick-links">
-                <a href="@Url.Action("Index", "Listings")" class="quick-link-btn">
-                    <span class="icon">🏠</span>
-                    <span class="text">Quản Lý Tin Đăng</span>
-                </a>
-                <a href="@Url.Action("Index", "UserManagement")" class="quick-link-btn">
-                    <span class="icon">👥</span>
-                    <span class="text">Quản Lý Người Dùng</span>
-                </a>
-                <a href="@Url.Action("Index", "RoommatePosts")" class="quick-link-btn">
-                    <span class="icon">🤝</span>
-                    <span class="text">Tin Tìm Bạn</span>
-                </a>
-                <a href="@Url.Action("Index", "BlogPosts")" class="quick-link-btn">
-                    <span class="icon">📰</span>
-                    <span class="text">Blog Posts</span>
-                </a>
-                <a href="@Url.Action("Index", "Reviews")" class="quick-link-btn">
-                    <span class="icon">⭐</span>
-                    <span class="text">Đánh Giá</span>
-                </a>
-                <a href="@Url.Action("Index", "RoommateComments")" class="quick-link-btn">
-                    <span class="icon">💬</span>
-                    <span class="text">Bình Luận</span>
-                </a>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon warning"><i class="fas fa-clock"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="pendingListings">0</h3>
+                <p>Tin chờ duyệt</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon success"><i class="fas fa-check-circle"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="approvedListings">0</h3>
+                <p>Tin đã duyệt</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon warning"><i class="fas fa-star"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="totalReviews">0</h3>
+                <p>Tổng đánh giá</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon primary"><i class="fas fa-chart-bar"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="avgRating">0</h3>
+                <p>Điểm TB / 5.0</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon info"><i class="fas fa-user-friends"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="totalRoommatePosts">0</h3>
+                <p>Tin tìm bạn ở ghép</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon muted"><i class="fas fa-comments"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="totalComments">0</h3>
+                <p>Bình luận ở ghép</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon primary"><i class="fas fa-newspaper"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="totalBlogPosts">0</h3>
+                <p>Bài viết Blog</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon success"><i class="fas fa-coins"></i></div>
+            <div class="ui-stat-content">
+                <h3 id="totalRevenue">0</h3>
+                <p>Tổng giá trị tin</p>
             </div>
         </div>
     </div>
 </div>
 
-<style>
-.admin-dashboard {
-    padding: 20px;
-}
+<!-- Quick Links -->
+<div class="ui-card">
+    <div class="ui-card-header">
+        <h5><i class="fas fa-bolt text-primary me-2"></i>Truy cập nhanh</h5>
+    </div>
+    <div class="ui-card-body">
+        <div class="ui-quick-links">
+            <a href="@Url.Action("Index", "Listings", new { area = "Admin" })" class="ui-quick-link">
+                <i class="fas fa-home"></i>
+                <span>Quản lý tin đăng</span>
+            </a>
+            <a href="@Url.Action("Index", "UserManagement", new { area = "Admin" })" class="ui-quick-link">
+                <i class="fas fa-users"></i>
+                <span>Quản lý người dùng</span>
+            </a>
+            <a href="@Url.Action("Index", "RoommatePosts", new { area = "Admin" })" class="ui-quick-link">
+                <i class="fas fa-user-friends"></i>
+                <span>Tin tìm bạn ở ghép</span>
+            </a>
+            <a href="@Url.Action("Index", "BlogPosts", new { area = "Admin" })" class="ui-quick-link">
+                <i class="fas fa-newspaper"></i>
+                <span>Quản lý Blog</span>
+            </a>
+            <a href="@Url.Action("Index", "Reviews", new { area = "Admin" })" class="ui-quick-link">
+                <i class="fas fa-star"></i>
+                <span>Quản lý đánh giá</span>
+            </a>
+            <a href="@Url.Action("Index", "RoommateComments", new { area = "Admin" })" class="ui-quick-link">
+                <i class="fas fa-comments"></i>
+                <span>Bình luận ở ghép</span>
+            </a>
+            <a href="@Url.Action("Index", "ContentModeration", new { area = "Admin" })" class="ui-quick-link">
+                <i class="fas fa-filter"></i>
+                <span>Kiểm duyệt nhanh</span>
+            </a>
+        </div>
+    </div>
+</div>
 
-.stat-card {
-    background: white;
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-}
-
-.stat-icon {
-    font-size: 32px;
-}
-
-.stat-content h3 {
-    margin: 0;
-    font-size: 28px;
-    font-weight: bold;
-    color: #333;
-}
-
-.stat-content p {
-    margin: 5px 0 0 0;
-    color: #666;
-    font-size: 14px;
-}
-
-.stat-card.users-card { border-left: 4px solid #667eea; }
-.stat-card.active-card { border-left: 4px solid #48bb78; }
-.stat-card.banned-card { border-left: 4px solid #f56565; }
-.stat-card.listings-card { border-left: 4px solid #ed8936; }
-.stat-card.pending-card { border-left: 4px solid #ecc94b; }
-.stat-card.approved-card { border-left: 4px solid #38a169; }
-.stat-card.reviews-card { border-left: 4px solid #fbb040; }
-.stat-card.rating-card { border-left: 4px solid #d69e2e; }
-.stat-card.roommate-card { border-left: 4px solid #9f7aea; }
-.stat-card.comments-card { border-left: 4px solid #667eea; }
-.stat-card.blog-card { border-left: 4px solid #3182ce; }
-.stat-card.revenue-card { border-left: 4px solid #22543d; }
-
-.quick-links {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 15px;
-}
-
-.quick-link-btn {
-    background: white;
-    border: 2px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 15px;
-    text-align: center;
-    text-decoration: none;
-    color: #333;
-    transition: all 0.3s;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-.quick-link-btn:hover {
-    border-color: #667eea;
-    background: #f7fafc;
-    transform: translateY(-3px);
-}
-
-.quick-link-btn .icon {
-    font-size: 24px;
-}
-
-.quick-link-btn .text {
-    font-weight: 500;
-    font-size: 14px;
-}
-
-@media (max-width: 768px) {
-    .quick-links {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-</style>
-
+@section scripts {
 <script>
 $(function () {
     loadStatistics();
@@ -270,7 +171,7 @@ $(function () {
 
 function loadStatistics() {
     $.ajax({
-        url: '@Url.Action("GetStatistics")',
+        url: '@Url.Action("GetStatistics", "Dashboard", new { area = "Admin" })',
         type: 'GET',
         success: function (data) {
             $('#totalUsers').text(data.totalUsers);
@@ -284,8 +185,9 @@ function loadStatistics() {
             $('#totalRoommatePosts').text(data.totalRoommatePosts);
             $('#totalComments').text(data.totalComments);
             $('#totalBlogPosts').text(data.totalBlogPosts);
-            $('#totalRevenue').text((data.totalRevenue / 1000000).toFixed(1) + 'M VND');
+            $('#totalRevenue').text((data.totalRevenue / 1000000).toFixed(1) + 'M');
         }
     });
 }
 </script>
+}

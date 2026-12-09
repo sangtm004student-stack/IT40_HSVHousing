@@ -1,5 +1,7 @@
-using System;
+﻿using System;
+using System.IO;
 using System.Linq;
+using System.Web;
 using System.Web.Mvc;
 using HSVHousing.Controllers;
 using HSVHousing.Models;
@@ -14,7 +16,7 @@ namespace HSVHousing.Areas.Admin.Controllers
         // GET: Admin/BlogPosts
         public ActionResult Index(int? status, int page = 1)
         {
-            var query = db.BlogPosts.Include(bp => bp.User);
+            IQueryable<BlogPost> query = db.BlogPosts.Include("User");
 
             if (status.HasValue)
             {
@@ -45,13 +47,31 @@ namespace HSVHousing.Areas.Admin.Controllers
         // POST: Admin/BlogPosts/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(BlogPost blogPost)
+        [ValidateInput(false)]
+        public ActionResult Create(BlogPost blogPost, HttpPostedFileBase imageFile)
         {
+            if (string.IsNullOrWhiteSpace(blogPost.Title))
+                ModelState.AddModelError("Title", "Vui lòng nhập tiêu đề bài viết.");
+            if (string.IsNullOrWhiteSpace(blogPost.Content))
+                ModelState.AddModelError("Content", "Vui lòng nhập nội dung bài viết.");
+
             if (ModelState.IsValid)
             {
+                if (imageFile != null && imageFile.ContentLength > 0)
+                {
+                    string relativePath = "~/Uploads/Blog/";
+                    string physicalPath = Server.MapPath(relativePath);
+                    if (!Directory.Exists(physicalPath)) Directory.CreateDirectory(physicalPath);
+
+                    string uniqueName = Guid.NewGuid().ToString() + Path.GetExtension(imageFile.FileName);
+                    imageFile.SaveAs(Path.Combine(physicalPath, uniqueName));
+                    blogPost.ImagePath = relativePath + uniqueName;
+                }
+
                 blogPost.UserID = Convert.ToInt32(Session["UserID"]);
                 blogPost.CreatedAt = DateTime.Now;
-                blogPost.Status = 1; // Admin posts are automatically published
+                if (blogPost.Status != 0 && blogPost.Status != 1)
+                    blogPost.Status = 1;
 
                 db.BlogPosts.Add(blogPost);
                 db.SaveChanges();
@@ -79,12 +99,41 @@ namespace HSVHousing.Areas.Admin.Controllers
         // POST: Admin/BlogPosts/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(BlogPost blogPost)
+        [ValidateInput(false)]
+        public ActionResult Edit(BlogPost blogPost, HttpPostedFileBase imageFile)
         {
+            if (string.IsNullOrWhiteSpace(blogPost.Title))
+                ModelState.AddModelError("Title", "Vui lòng nhập tiêu đề bài viết.");
+            if (string.IsNullOrWhiteSpace(blogPost.Content))
+                ModelState.AddModelError("Content", "Vui lòng nhập nội dung bài viết.");
+
             if (ModelState.IsValid)
             {
-                blogPost.LastModified = DateTime.Now;
-                db.Entry(blogPost).State = System.Data.Entity.EntityState.Modified;
+                var existing = db.BlogPosts.Find(blogPost.PostID);
+                if (existing == null)
+                    return HttpNotFound();
+
+                existing.Title = blogPost.Title;
+                existing.Excerpt = blogPost.Excerpt;
+                existing.Content = blogPost.Content;
+                existing.Status = blogPost.Status;
+                existing.LastModified = DateTime.Now;
+
+                if (imageFile != null && imageFile.ContentLength > 0)
+                {
+                    string relativePath = "~/Uploads/Blog/";
+                    string physicalPath = Server.MapPath(relativePath);
+                    if (!Directory.Exists(physicalPath)) Directory.CreateDirectory(physicalPath);
+
+                    string uniqueName = Guid.NewGuid().ToString() + Path.GetExtension(imageFile.FileName);
+                    imageFile.SaveAs(Path.Combine(physicalPath, uniqueName));
+                    existing.ImagePath = relativePath + uniqueName;
+                }
+                else if (!string.IsNullOrWhiteSpace(blogPost.ImagePath))
+                {
+                    existing.ImagePath = blogPost.ImagePath;
+                }
+
                 db.SaveChanges();
 
                 TempData["SuccessMessage"] = "Bài viết blog đã được cập nhật thành công!";
@@ -158,19 +207,26 @@ namespace HSVHousing.Areas.Admin.Controllers
         }
 
         // GET: Admin/BlogPosts/GetPosts
-        public JsonResult GetPosts(int? status, int page = 1)
+        public JsonResult GetPosts(int? status, string search = "", int page = 1, int pageSize = 10)
         {
-            var query = db.BlogPosts.Include(bp => bp.User);
+            IQueryable<BlogPost> query = db.BlogPosts.Include("User");
 
             if (status.HasValue)
             {
                 query = query.Where(bp => bp.Status == status.Value);
             }
 
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string kw = search.Trim().ToLower();
+                query = query.Where(bp => bp.Title.ToLower().Contains(kw) || bp.User.FullName.ToLower().Contains(kw));
+            }
+
             var totalCount = query.Count();
             var posts = query.OrderByDescending(bp => bp.CreatedAt)
-                           .Skip((page - 1) * 10)
-                           .Take(10)
+                           .Skip((page - 1) * pageSize)
+                           .Take(pageSize)
+                           .ToList()
                            .Select(bp => new
                            {
                                bp.PostID,
@@ -183,11 +239,19 @@ namespace HSVHousing.Areas.Admin.Controllers
                            })
                            .ToList();
 
+            var stats = new
+            {
+                total = db.BlogPosts.Count(),
+                published = db.BlogPosts.Count(bp => bp.Status == 1),
+                draft = db.BlogPosts.Count(bp => bp.Status == 0)
+            };
+
             return Json(new
             {
                 data = posts,
                 totalCount = totalCount,
-                totalPages = Math.Ceiling((double)totalCount / 10)
+                totalPages = Math.Ceiling((double)totalCount / pageSize),
+                stats = stats
             }, JsonRequestBehavior.AllowGet);
         }
 

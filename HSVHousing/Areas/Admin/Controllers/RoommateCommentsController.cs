@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using HSVHousing.Controllers;
@@ -53,31 +53,58 @@ namespace HSVHousing.Areas.Admin.Controllers
         }
 
         // GET: Admin/RoommateComments/GetComments
-        public JsonResult GetComments(int page = 1)
+        public JsonResult GetComments(string search = "", int page = 1, int pageSize = 10)
         {
-            var totalCount = db.RoommatePostComments.Count();
-            var comments = db.RoommatePostComments
-                           .Include("RoommatePost")
-                           .Include("User")
-                           .OrderByDescending(c => c.CreatedAt)
-                           .Skip((page - 1) * 10)
-                           .Take(10)
-                           .Select(c => new
-                           {
-                               c.CommentID,
-                               UserName = c.User.FullName,
-                               PostTitle = c.RoommatePost.Title,
-                               c.Content,
-                               CreatedAt = c.CreatedAt.ToString("dd/MM/yyyy HH:mm"),
-                               IsReply = c.ParentCommentID.HasValue
-                           })
-                           .ToList();
+            var query = db.RoommatePostComments.Include("RoommatePost").Include("User").AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string kw = search.Trim().ToLower();
+                query = query.Where(c => c.User.FullName.ToLower().Contains(kw)
+                    || c.RoommatePost.Title.ToLower().Contains(kw)
+                    || c.Content.ToLower().Contains(kw));
+            }
+
+            var totalCount = query.Count();
+            var rawComments = query.OrderByDescending(c => c.CreatedAt)
+                                   .Skip((page - 1) * pageSize)
+                                   .Take(pageSize)
+                                   .Select(c => new
+                                   {
+                                       c.CommentID,
+                                       UserName = c.User.FullName,
+                                       PostTitle = c.RoommatePost.Title,
+                                       c.Content,
+                                       c.CreatedAt,
+                                       IsReply = c.ParentCommentID.HasValue
+                                   })
+                                   .ToList();
+
+            var comments = rawComments.Select(c => new
+            {
+                c.CommentID,
+                c.UserName,
+                c.PostTitle,
+                c.Content,
+                CreatedAt = c.CreatedAt.ToString("dd/MM/yyyy HH:mm"),
+                c.IsReply
+            }).ToList();
+
+            var todayStart = DateTime.Today;
+            var tomorrowStart = todayStart.AddDays(1);
+            var stats = new
+            {
+                total = db.RoommatePostComments.Count(),
+                replies = db.RoommatePostComments.Count(c => c.ParentCommentID.HasValue),
+                today = db.RoommatePostComments.Count(c => c.CreatedAt >= todayStart && c.CreatedAt < tomorrowStart)
+            };
 
             return Json(new
             {
                 data = comments,
                 totalCount = totalCount,
-                totalPages = Math.Ceiling((double)totalCount / 10)
+                totalPages = Math.Ceiling((double)totalCount / pageSize),
+                stats = stats
             }, JsonRequestBehavior.AllowGet);
         }
 

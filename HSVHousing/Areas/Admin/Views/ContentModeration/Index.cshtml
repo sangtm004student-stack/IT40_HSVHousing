@@ -1,106 +1,292 @@
-@{
-    ViewBag.Title = "Content Moderation";
+﻿@{
+    ViewBag.Title = "Kiểm duyệt nhanh";
     Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="content-header">
-    <h1>Content Moderation</h1>
-    <p>Review and moderate user-generated content</p>
+<div class="admin-page-header">
+    <div>
+        <h1>Kiểm duyệt nội dung</h1>
+        <p>Duyệt nhanh các tin đăng chờ xử lý và theo dõi đánh giá, bình luận mới nhất</p>
+    </div>
 </div>
 
-<ul class="nav nav-tabs mb-4" role="tablist">
+<ul class="nav nav-tabs ui-tabs mb-4" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button">Listings</button>
+        <button class="nav-link active" id="listings-tab" data-bs-toggle="tab" data-bs-target="#listings" type="button">
+            Tin nhà trọ chờ duyệt <span class="ui-badge ui-badge-warning ms-1" id="badgeListings">0</span>
+        </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button">Reviews</button>
+        <button class="nav-link" id="roommates-tab" data-bs-toggle="tab" data-bs-target="#roommates" type="button">
+            Tin ở ghép chờ duyệt <span class="ui-badge ui-badge-warning ms-1" id="badgeRoommates">0</span>
+        </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button">Comments</button>
+        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button">
+            Đánh giá gần đây <span class="ui-badge ui-badge-neutral ms-1" id="badgeReviews">0</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button">
+            Bình luận ở ghép <span class="ui-badge ui-badge-neutral ms-1" id="badgeComments">0</span>
+        </button>
     </li>
 </ul>
 
 <div class="tab-content">
-    <!-- Listings Tab -->
     <div class="tab-pane fade show active" id="listings" role="tabpanel">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Flagged Listings</h5>
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h5>Tin nhà trọ chờ duyệt</h5>
             </div>
-            <div class="card-body p-0">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+            <div class="table-responsive">
+                <table class="table ui-table">
+                    <thead>
                         <tr>
-                            <th>Listing ID</th>
-                            <th>Title</th>
-                            <th>Owner</th>
-                            <th>Reason</th>
-                            <th>Flagged</th>
-                            <th>Actions</th>
+                            <th>ID</th>
+                            <th>Tiêu đề</th>
+                            <th>Chủ trọ</th>
+                            <th>Danh mục</th>
+                            <th>Giá thuê</th>
+                            <th>Ngày đăng</th>
+                            <th class="text-center">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="listingsTable">
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">No flagged listings</td>
-                        </tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Đang tải...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Reviews Tab -->
-    <div class="tab-pane fade" id="reviews" role="tabpanel">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Flagged Reviews</h5>
+    <div class="tab-pane fade" id="roommates" role="tabpanel">
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h5>Tin tìm bạn ở ghép chờ duyệt</h5>
             </div>
-            <div class="card-body p-0">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+            <div class="table-responsive">
+                <table class="table ui-table">
+                    <thead>
                         <tr>
-                            <th>Review ID</th>
-                            <th>Author</th>
-                            <th>Content</th>
-                            <th>Rating</th>
-                            <th>Flagged</th>
-                            <th>Actions</th>
+                            <th>ID</th>
+                            <th>Tiêu đề</th>
+                            <th>Người đăng</th>
+                            <th>Khu vực</th>
+                            <th>Ngày đăng</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roommatesTable">
+                        <tr><td colspan="6" class="text-center text-muted py-4">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="reviews" role="tabpanel">
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h5>Đánh giá gần đây</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table ui-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Người đánh giá</th>
+                            <th>Tin đăng</th>
+                            <th>Nội dung</th>
+                            <th>Sao</th>
+                            <th>Thời gian</th>
+                            <th class="text-center">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="reviewsTable">
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">No flagged reviews</td>
-                        </tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Đang tải...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Comments Tab -->
     <div class="tab-pane fade" id="comments" role="tabpanel">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Flagged Comments</h5>
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h5>Bình luận ở ghép gần đây</h5>
             </div>
-            <div class="card-body p-0">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+            <div class="table-responsive">
+                <table class="table ui-table">
+                    <thead>
                         <tr>
-                            <th>Comment ID</th>
-                            <th>Author</th>
-                            <th>Content</th>
-                            <th>Flagged</th>
-                            <th>Actions</th>
+                            <th>ID</th>
+                            <th>Người bình luận</th>
+                            <th>Bài viết</th>
+                            <th>Nội dung</th>
+                            <th>Thời gian</th>
+                            <th class="text-center">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="commentsTable">
-                        <tr>
-                            <td colspan="5" class="text-center text-muted py-4">No flagged comments</td>
-                        </tr>
+                        <tr><td colspan="6" class="text-center text-muted py-4">Đang tải...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 </div>
+
+@section scripts {
+<script>
+$(document).ready(function () {
+    loadModerationData();
+});
+
+function loadModerationData() {
+    $.ajax({
+        url: '@Url.Action("GetModerationData", "ContentModeration", new { area = "Admin" })',
+        type: 'GET',
+        success: function (res) {
+            if (!res.success) return;
+
+            $('#badgeListings').text(res.pendingListings.length);
+            $('#badgeRoommates').text(res.pendingRoommates.length);
+            $('#badgeReviews').text(res.recentReviews.length);
+            $('#badgeComments').text(res.recentComments.length);
+
+            renderListings(res.pendingListings);
+            renderRoommates(res.pendingRoommates);
+            renderReviews(res.recentReviews);
+            renderComments(res.recentComments);
+        }
+    });
+}
+
+function renderListings(items) {
+    const tbody = $('#listingsTable');
+    if (items.length === 0) {
+        tbody.html('<tr><td colspan="7" class="text-center text-muted py-4">Không có tin nhà trọ nào chờ duyệt</td></tr>');
+        return;
+    }
+    tbody.html(items.map(item => `
+        <tr>
+            <td class="text-muted fw-semibold">#${item.ListingID}</td>
+            <td class="fw-medium">${item.Title}</td>
+            <td>${item.OwnerName}</td>
+            <td><span class="ui-badge ui-badge-neutral">${item.CategoryName}</span></td>
+            <td class="fw-semibold">${new Intl.NumberFormat('vi-VN').format(item.Price)} đ</td>
+            <td class="text-muted">${item.CreatedAt}</td>
+            <td class="text-center">
+                <div class="ui-action-group">
+                    <button class="ui-action-btn approve" title="Duyệt" onclick="moderateAction('@Url.Action("Approve", "Listings", new { area = "Admin" })', ${item.ListingID}, 'Duyệt tin này?')">
+                        <i class="fas fa-check"></i>
+                    </button>
+                    <button class="ui-action-btn warn" title="Từ chối" onclick="moderateAction('@Url.Action("Reject", "Listings", new { area = "Admin" })', ${item.ListingID}, 'Từ chối tin này?')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="ui-action-btn danger" title="Xóa" onclick="moderateAction('@Url.Action("Delete", "Listings", new { area = "Admin" })', ${item.ListingID}, 'Xóa vĩnh viễn tin này?')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join(''));
+}
+
+function renderRoommates(items) {
+    const tbody = $('#roommatesTable');
+    if (items.length === 0) {
+        tbody.html('<tr><td colspan="6" class="text-center text-muted py-4">Không có tin ở ghép nào chờ duyệt</td></tr>');
+        return;
+    }
+    tbody.html(items.map(item => `
+        <tr>
+            <td class="text-muted fw-semibold">#${item.PostID}</td>
+            <td class="fw-medium">${item.Title}</td>
+            <td>${item.AuthorName}</td>
+            <td>${item.DesiredArea || '<span class="text-muted">N/A</span>'}</td>
+            <td class="text-muted">${item.CreatedAt}</td>
+            <td class="text-center">
+                <div class="ui-action-group">
+                    <button class="ui-action-btn approve" title="Duyệt" onclick="moderateAction('@Url.Action("Approve", "RoommatePosts", new { area = "Admin" })', ${item.PostID}, 'Duyệt tin ở ghép này?')">
+                        <i class="fas fa-check"></i>
+                    </button>
+                    <button class="ui-action-btn warn" title="Từ chối" onclick="moderateAction('@Url.Action("Reject", "RoommatePosts", new { area = "Admin" })', ${item.PostID}, 'Từ chối tin ở ghép này?')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="ui-action-btn danger" title="Xóa" onclick="moderateAction('@Url.Action("Delete", "RoommatePosts", new { area = "Admin" })', ${item.PostID}, 'Xóa vĩnh viễn tin này?')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join(''));
+}
+
+function renderReviews(items) {
+    const tbody = $('#reviewsTable');
+    if (items.length === 0) {
+        tbody.html('<tr><td colspan="7" class="text-center text-muted py-4">Chưa có đánh giá nào</td></tr>');
+        return;
+    }
+    tbody.html(items.map(item => `
+        <tr>
+            <td class="text-muted fw-semibold">#${item.ReviewID}</td>
+            <td class="fw-medium">${item.AuthorName}</td>
+            <td>${item.ListingTitle}</td>
+            <td>${item.Comment || '<span class="text-muted fst-italic">Không có bình luận</span>'}</td>
+            <td><span class="ui-badge ui-badge-warning">${item.Rating} ★</span></td>
+            <td class="text-muted">${item.CreatedAt}</td>
+            <td class="text-center">
+                <button class="ui-action-btn danger" title="Xóa" onclick="moderateAction('@Url.Action("Delete", "Reviews", new { area = "Admin" })', ${item.ReviewID}, 'Xóa đánh giá này?')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        </tr>
+    `).join(''));
+}
+
+function renderComments(items) {
+    const tbody = $('#commentsTable');
+    if (items.length === 0) {
+        tbody.html('<tr><td colspan="6" class="text-center text-muted py-4">Chưa có bình luận nào</td></tr>');
+        return;
+    }
+    tbody.html(items.map(item => `
+        <tr>
+            <td class="text-muted fw-semibold">#${item.CommentID}</td>
+            <td class="fw-medium">${item.AuthorName}</td>
+            <td>${item.rPostTitle}</td>
+            <td>${item.Content}</td>
+            <td class="text-muted">${item.CreatedAt}</td>
+            <td class="text-center">
+                <button class="ui-action-btn danger" title="Xóa" onclick="moderateAction('@Url.Action("Delete", "RoommateComments", new { area = "Admin" })', ${item.CommentID}, 'Xóa bình luận này?')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        </tr>
+    `).join(''));
+}
+
+function moderateAction(url, id, confirmMsg) {
+    if (!confirm(confirmMsg)) return;
+    $.ajax({
+        url: url,
+        type: 'POST',
+        data: { id: id },
+        success: function (res) {
+            if (res.success) {
+                alert(res.message);
+                loadModerationData();
+            } else {
+                alert('Lỗi: ' + res.message);
+            }
+        },
+        error: function () {
+            alert('Lỗi khi thực hiện thao tác!');
+        }
+    });
+}
+</script>
+}

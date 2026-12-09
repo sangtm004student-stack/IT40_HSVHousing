@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using HSVHousing.Controllers;
@@ -51,29 +51,63 @@ namespace HSVHousing.Areas.Admin.Controllers
         }
 
         // GET: Admin/Reviews/GetReviews
-        public JsonResult GetReviews(int page = 1)
+        public JsonResult GetReviews(int? rating, string search = "", int page = 1, int pageSize = 10)
         {
-            var totalCount = db.Reviews.Count();
-            var reviews = db.Reviews.Include("User").Include("Listing")
-                                   .OrderByDescending(r => r.CreatedAt)
-                                   .Skip((page - 1) * 10)
-                                   .Take(10)
-                                   .Select(r => new
-                                   {
-                                       r.ReviewID,
-                                       UserName = r.User.FullName,
-                                       ListingTitle = r.Listing.Title,
-                                       r.Rating,
-                                       r.Comment,
-                                       CreatedAt = r.CreatedAt.ToString("dd/MM/yyyy HH:mm")
-                                   })
-                                   .ToList();
+            var query = db.Reviews.Include("User").Include("Listing").AsQueryable();
+
+            if (rating.HasValue)
+            {
+                query = query.Where(r => r.Rating == rating.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string kw = search.Trim().ToLower();
+                query = query.Where(r => r.User.FullName.ToLower().Contains(kw)
+                    || r.Listing.Title.ToLower().Contains(kw)
+                    || (r.Comment != null && r.Comment.ToLower().Contains(kw)));
+            }
+
+            var totalCount = query.Count();
+            var rawReviews = query.OrderByDescending(r => r.CreatedAt)
+                                  .Skip((page - 1) * pageSize)
+                                  .Take(pageSize)
+                                  .Select(r => new
+                                  {
+                                      r.ReviewID,
+                                      UserName = r.User.FullName,
+                                      ListingTitle = r.Listing.Title,
+                                      r.Rating,
+                                      r.Comment,
+                                      r.CreatedAt
+                                  })
+                                  .ToList();
+
+            var reviews = rawReviews.Select(r => new
+            {
+                r.ReviewID,
+                r.UserName,
+                r.ListingTitle,
+                r.Rating,
+                r.Comment,
+                CreatedAt = r.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+            }).ToList();
+
+            var allTotal = db.Reviews.Count();
+            var stats = new
+            {
+                total = allTotal,
+                fiveStar = db.Reviews.Count(r => r.Rating == 5),
+                fourStar = db.Reviews.Count(r => r.Rating == 4),
+                avgRating = allTotal > 0 ? Math.Round(db.Reviews.Average(r => r.Rating), 1) : 0
+            };
 
             return Json(new
             {
                 data = reviews,
                 totalCount = totalCount,
-                totalPages = Math.Ceiling((double)totalCount / 10)
+                totalPages = Math.Ceiling((double)totalCount / pageSize),
+                stats = stats
             }, JsonRequestBehavior.AllowGet);
         }
 

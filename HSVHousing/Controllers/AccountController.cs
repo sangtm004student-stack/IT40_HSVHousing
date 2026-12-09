@@ -49,6 +49,9 @@ namespace HSVHousing.Controllers
                 }
                 else
                 {
+                    user.LastLogin = DateTime.Now;
+                    db.SaveChanges();
+
                     FormsAuthentication.SetAuthCookie(user.Email, false);
                     Session["UserID"] = user.UserID;
                     Session["FullName"] = user.FullName;
@@ -102,13 +105,15 @@ namespace HSVHousing.Controllers
                         avatarPath = relativePath + uniqueFileName;
                     }
 
+                    var allowedRoleId = (model.Register.RoleID == 2 || model.Register.RoleID == 3) ? model.Register.RoleID : 3;
+
                     var user = new User
                     {
                         FullName = model.Register.FullName,
                         Email = model.Register.Email,
                         PhoneNumber = model.Register.PhoneNumber,
                         PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Register.Password),
-                        RoleID = model.Register.RoleID,
+                        RoleID = allowedRoleId,
                         AvatarPath = avatarPath,
                         IsActive = true,
                         CreatedAt = DateTime.Now

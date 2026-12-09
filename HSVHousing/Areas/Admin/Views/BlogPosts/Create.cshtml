@@ -1,0 +1,65 @@
+﻿@model HSVHousing.Models.BlogPost
+@{
+    ViewBag.Title = "Tạo Bài Viết Blog Mới";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="fas fa-plus-circle text-primary me-2"></i> Tạo Bài Viết Blog</h1>
+            <p class="text-muted mb-0">Soạn và xuất bản bài viết mới</p>
+        </div>
+        <a href="@Url.Action("Index", "BlogPosts", new { area = "Admin" })" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            @using (Html.BeginForm("Create", "BlogPosts", new { area = "Admin" }, FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tiêu đề <span class="text-danger">*</span></label>
+                    @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "Nhập tiêu đề bài viết...", required = "required" })
+                    @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tóm tắt ngắn (Excerpt)</label>
+                    @Html.TextAreaFor(m => m.Excerpt, new { @class = "form-control", rows = 2, placeholder = "Đoạn mô tả ngắn hiển thị ở danh sách..." })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nội dung <span class="text-danger">*</span></label>
+                    @Html.TextAreaFor(m => m.Content, new { @class = "form-control", rows = 10, placeholder = "Nhập nội dung chi tiết bài viết...", required = "required" })
+                    @Html.ValidationMessageFor(m => m.Content, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Ảnh đại diện</label>
+                        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Trạng thái</label>
+                        <select name="Status" class="form-select">
+                            <option value="1" selected>Xuất bản ngay</option>
+                            <option value="0">Lưu nháp</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fas fa-save me-1"></i> Lưu bài viết
+                    </button>
+                    <a href="@Url.Action("Index", "BlogPosts", new { area = "Admin" })" class="btn btn-light px-4">Hủy</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

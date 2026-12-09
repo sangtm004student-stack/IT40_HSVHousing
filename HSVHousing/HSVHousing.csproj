@@ -275,6 +275,7 @@
     <Content Include="Content\PagedList.css" />
     <Content Include="Content\reset.css" />
     <Content Include="Content\style.css" />
+    <Content Include="Content\admin.css" />
     <Content Include="favicon.ico" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
@@ -356,6 +357,10 @@
     <Content Include="Views\Blog\Details.cshtml" />
     <Content Include="Views\Roommate\Index.cshtml" />
     <Content Include="Views\Roommate\Create.cshtml" />
+    <Content Include="Views\Roommate\Edit.cshtml" />
+    <Content Include="Views\Roommate\Delete.cshtml" />
+    <Content Include="Areas\Admin\Views\BlogPosts\Create.cshtml" />
+    <Content Include="Areas\Admin\Views\BlogPosts\Edit.cshtml" />
     <Content Include="Views\Shared\_RoommateComment.cshtml" />
   </ItemGroup>
   <ItemGroup>

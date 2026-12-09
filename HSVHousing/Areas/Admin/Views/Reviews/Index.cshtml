@@ -1,0 +1,223 @@
+﻿@{
+    ViewBag.Title = "Quản lý đánh giá";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h1>Quản lý đánh giá</h1>
+        <p>Theo dõi và kiểm duyệt các đánh giá phòng trọ của sinh viên</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon primary"><i class="fas fa-comments"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statTotal">0</h4>
+                <p>Tổng đánh giá</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon warning"><i class="fas fa-star"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statExcellent">0</h4>
+                <p>5 sao</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon success"><i class="fas fa-thumbs-up"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statGood">0</h4>
+                <p>4 sao</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="ui-stat-card">
+            <div class="ui-stat-icon info"><i class="fas fa-chart-line"></i></div>
+            <div class="ui-stat-content">
+                <h4 id="statAverage">0</h4>
+                <p>Điểm trung bình</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="ui-card mb-4">
+    <div class="ui-card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Lọc theo số sao</label>
+                <select class="form-select" id="ratingFilter">
+                    <option value="">Tất cả</option>
+                    <option value="5">5 sao</option>
+                    <option value="4">4 sao</option>
+                    <option value="3">3 sao</option>
+                    <option value="2">2 sao</option>
+                    <option value="1">1 sao</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Tìm kiếm</label>
+                <input type="text" class="form-control" id="searchInput" placeholder="Tìm theo người dùng, tin đăng, nội dung...">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" onclick="loadReviews(1)">
+                    <i class="fas fa-search me-1"></i> Tìm kiếm
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Table -->
+<div class="ui-card">
+    <div class="ui-card-header">
+        <h5>Danh sách đánh giá</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table ui-table">
+            <thead>
+                <tr>
+                    <th style="width: 70px;">ID</th>
+                    <th>Người dùng</th>
+                    <th>Tin đăng</th>
+                    <th>Đánh giá</th>
+                    <th>Bình luận</th>
+                    <th>Ngày đánh giá</th>
+                    <th class="text-center" style="width: 100px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="reviewsTable">
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                        Đang tải dữ liệu...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center" id="pagination"></ul>
+</nav>
+
+@section scripts {
+<script>
+let currentPage = 1;
+const pageSize = 10;
+
+$(document).ready(function() {
+    loadReviews(1);
+
+    $('#ratingFilter').change(function() {
+        loadReviews(1);
+    });
+});
+
+function loadReviews(page) {
+    currentPage = page;
+    const rating = $('#ratingFilter').val();
+    const search = $('#searchInput').val();
+
+    $.ajax({
+        url: '@Url.Action("GetReviews", "Reviews", new { area = "Admin" })',
+        type: 'GET',
+        data: {
+            rating: rating || null,
+            search: search || '',
+            page: page,
+            pageSize: pageSize
+        },
+        success: function(data) {
+            displayReviews(data.data);
+            displayPagination(data.totalPages, page);
+            if (data.stats) {
+                $('#statTotal').text(data.stats.total);
+                $('#statExcellent').text(data.stats.fiveStar);
+                $('#statGood').text(data.stats.fourStar);
+                $('#statAverage').text(data.stats.avgRating);
+            }
+        },
+        error: function() {
+            $('#reviewsTable').html('<tr><td colspan="7" class="text-center text-danger py-4">Lỗi khi tải dữ liệu!</td></tr>');
+        }
+    });
+}
+
+function displayReviews(reviews) {
+    const tbody = $('#reviewsTable');
+
+    if (!reviews || reviews.length === 0) {
+        tbody.html('<tr><td colspan="7" class="text-center text-muted py-4">Không có đánh giá nào</td></tr>');
+        return;
+    }
+
+    const html = reviews.map(review => {
+        return `
+            <tr>
+                <td class="text-muted fw-semibold">#${review.ReviewID}</td>
+                <td class="fw-medium">${review.UserName}</td>
+                <td><span class="text-truncate d-inline-block" style="max-width: 200px;" title="${review.ListingTitle}">${review.ListingTitle}</span></td>
+                <td><span class="text-warning">${generateStars(review.Rating)}</span></td>
+                <td><span class="text-truncate d-inline-block" style="max-width: 260px;" title="${review.Comment || ''}">${review.Comment || '<span class="text-muted fst-italic">Không có bình luận</span>'}</span></td>
+                <td class="text-muted">${review.CreatedAt}</td>
+                <td class="text-center">
+                    <button class="ui-action-btn danger" onclick="deleteReview(${review.ReviewID})" title="Xóa">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    tbody.html(html);
+}
+
+function generateStars(rating) {
+    let stars = '';
+    for (let i = 1; i <= 5; i++) {
+        stars += i <= rating ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
+    }
+    return stars;
+}
+
+function deleteReview(reviewId) {
+    if (confirm('Bạn có chắc muốn XÓA đánh giá này?\n\nHành động này không thể hoàn tác!')) {
+        $.post('@Url.Action("Delete", "Reviews", new { area = "Admin" })', { id: reviewId })
+            .done(function(res) { alert(res.message); if (res.success) loadReviews(currentPage); })
+            .fail(function() { alert('Lỗi khi xóa đánh giá!'); });
+    }
+}
+
+function displayPagination(totalPages, currentPage) {
+    const pagination = $('#pagination');
+    pagination.empty();
+    if (totalPages <= 1) return;
+
+    pagination.append(`<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadReviews(${currentPage - 1}); return false;"><i class="fas fa-chevron-left"></i></a></li>`);
+    for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+            pagination.append(`<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="loadReviews(${i}); return false;">${i}</a></li>`);
+        } else if (i === currentPage - 3 || i === currentPage + 3) {
+            pagination.append('<li class="page-item disabled"><span class="page-link">...</span></li>');
+        }
+    }
+    pagination.append(`<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadReviews(${currentPage + 1}); return false;"><i class="fas fa-chevron-right"></i></a></li>`);
+}
+
+$('#searchInput').on('keypress', function(e) {
+    if (e.which === 13) loadReviews(1);
+});
+</script>
+}

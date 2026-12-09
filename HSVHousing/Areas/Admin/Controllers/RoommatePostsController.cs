@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
 using HSVHousing.Controllers;
@@ -14,7 +14,7 @@ namespace HSVHousing.Areas.Admin.Controllers
         // GET: Admin/RoommatePosts
         public ActionResult Index(int? status, int page = 1)
         {
-            var query = db.RoommatePosts.Include(rp => rp.User);
+            IQueryable<RoommatePost> query = db.RoommatePosts.Include("User");
 
             if (status.HasValue)
             {
@@ -100,38 +100,67 @@ namespace HSVHousing.Areas.Admin.Controllers
         }
 
         // GET: Admin/RoommatePosts/GetPosts
-        public JsonResult GetPosts(int? status, int page = 1)
+        public JsonResult GetPosts(int? status, string search = "", int page = 1, int pageSize = 10)
         {
-            var query = db.RoommatePosts.Include(rp => rp.User);
+            IQueryable<RoommatePost> query = db.RoommatePosts.Include("User");
 
             if (status.HasValue)
             {
                 query = query.Where(rp => rp.Status == status.Value);
             }
 
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string kw = search.Trim().ToLower();
+                query = query.Where(rp => rp.Title.ToLower().Contains(kw)
+                    || rp.User.FullName.ToLower().Contains(kw)
+                    || (rp.DesiredArea != null && rp.DesiredArea.ToLower().Contains(kw)));
+            }
+
             var totalCount = query.Count();
-            var posts = query.OrderByDescending(rp => rp.CreatedAt)
-                           .Skip((page - 1) * 10)
-                           .Take(10)
-                           .Select(rp => new
-                           {
-                               rp.PostID,
-                               rp.Title,
-                               UserName = rp.User.FullName,
-                               rp.DesiredArea,
-                               rp.GenderPreference,
-                               Status = rp.Status,
-                               CreatedAt = rp.CreatedAt.ToString("dd/MM/yyyy"),
-                               StatusText = rp.Status == 0 ? "Chờ duyệt" : (rp.Status == 1 ? "Đã duyệt" : "Từ chối"),
-                               CommentCount = db.RoommatePostComments.Count(c => c.PostID == rp.PostID)
-                           })
-                           .ToList();
+            var rawPosts = query.OrderByDescending(rp => rp.CreatedAt)
+                                .Skip((page - 1) * pageSize)
+                                .Take(pageSize)
+                                .Select(rp => new
+                                {
+                                    rp.PostID,
+                                    rp.Title,
+                                    UserName = rp.User.FullName,
+                                    rp.DesiredArea,
+                                    rp.GenderPreference,
+                                    rp.Status,
+                                    rp.CreatedAt,
+                                    CommentCount = rp.RoommatePostComments.Count()
+                                })
+                                .ToList();
+
+            var posts = rawPosts.Select(rp => new
+            {
+                rp.PostID,
+                rp.Title,
+                rp.UserName,
+                rp.DesiredArea,
+                rp.GenderPreference,
+                rp.Status,
+                CreatedAt = rp.CreatedAt.ToString("dd/MM/yyyy"),
+                StatusText = rp.Status == 0 ? "Chờ duyệt" : (rp.Status == 1 ? "Đã duyệt" : "Từ chối"),
+                rp.CommentCount
+            }).ToList();
+
+            var stats = new
+            {
+                total = db.RoommatePosts.Count(),
+                pending = db.RoommatePosts.Count(rp => rp.Status == 0),
+                approved = db.RoommatePosts.Count(rp => rp.Status == 1),
+                rejected = db.RoommatePosts.Count(rp => rp.Status == 2)
+            };
 
             return Json(new
             {
                 data = posts,
                 totalCount = totalCount,
-                totalPages = Math.Ceiling((double)totalCount / 10)
+                totalPages = Math.Ceiling((double)totalCount / pageSize),
+                stats = stats
             }, JsonRequestBehavior.AllowGet);
         }
 

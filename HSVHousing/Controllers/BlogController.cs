@@ -7,7 +7,7 @@ using PagedList;
 
 namespace HSVHousing.Controllers
 {
-    public class BlogController : Controller
+    public class BlogController : BaseController
     {
         private HSVHousingDBEntities db = new HSVHousingDBEntities();
 

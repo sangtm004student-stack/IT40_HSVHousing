@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
@@ -103,7 +103,7 @@ namespace HSVHousing.Areas.Admin.Controllers
         }
 
         // GET: Admin/Listings/GetListings
-        public JsonResult GetListings(int? status, int page = 1)
+        public JsonResult GetListings(int? status, string search = "", int page = 1, int pageSize = 10)
         {
             var query = db.Listings.Include(l => l.User).Include(l => l.Category);
 
@@ -112,29 +112,56 @@ namespace HSVHousing.Areas.Admin.Controllers
                 query = query.Where(l => l.Status == status.Value);
             }
 
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                string kw = search.Trim().ToLower();
+                query = query.Where(l => l.Title.ToLower().Contains(kw) || l.User.FullName.ToLower().Contains(kw));
+            }
+
             var totalCount = query.Count();
-            var listings = query.OrderByDescending(l => l.CreatedAt)
-                               .Skip((page - 1) * 10)
-                               .Take(10)
-                               .Select(l => new
-                               {
-                                   l.ListingID,
-                                   l.Title,
-                                   l.Price,
-                                   l.Area,
-                                   UserName = l.User.FullName,
-                                   Category = l.Category.CategoryName,
-                                   Status = l.Status,
-                                   CreatedAt = l.CreatedAt.ToString("dd/MM/yyyy"),
-                                   StatusText = l.Status == 0 ? "Chờ duyệt" : (l.Status == 1 ? "Đã duyệt" : (l.Status == 2 ? "Từ chối" : "Cho thuê"))
-                               })
-                               .ToList();
+            var rawListings = query.OrderByDescending(l => l.CreatedAt)
+                                   .Skip((page - 1) * pageSize)
+                                   .Take(pageSize)
+                                   .Select(l => new
+                                   {
+                                       l.ListingID,
+                                       l.Title,
+                                       l.Price,
+                                       l.Area,
+                                       UserName = l.User.FullName,
+                                       Category = l.Category.CategoryName,
+                                       l.Status,
+                                       l.CreatedAt
+                                   })
+                                   .ToList();
+
+            var listings = rawListings.Select(l => new
+            {
+                l.ListingID,
+                l.Title,
+                l.Price,
+                l.Area,
+                l.UserName,
+                l.Category,
+                l.Status,
+                CreatedAt = l.CreatedAt.ToString("dd/MM/yyyy"),
+                StatusText = l.Status == 0 ? "Chờ duyệt" : (l.Status == 1 ? "Đã duyệt" : (l.Status == 2 ? "Từ chối" : "Cho thuê"))
+            }).ToList();
+
+            var stats = new
+            {
+                pending = db.Listings.Count(l => l.Status == 0),
+                approved = db.Listings.Count(l => l.Status == 1),
+                rejected = db.Listings.Count(l => l.Status == 2),
+                rented = db.Listings.Count(l => l.Status == 3)
+            };
 
             return Json(new
             {
                 data = listings,
                 totalCount = totalCount,
-                totalPages = Math.Ceiling((double)totalCount / 10)
+                totalPages = Math.Ceiling((double)totalCount / pageSize),
+                stats = stats
             }, JsonRequestBehavior.AllowGet);
         }
 
