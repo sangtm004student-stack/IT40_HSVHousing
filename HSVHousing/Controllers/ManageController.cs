@@ -304,7 +304,7 @@ namespace HSVHousing.Controllers
         public ActionResult DeleteListing(int? id)
         {
             if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            Listing listing = db.Listings.Find(id);
+            Listing listing = db.Listings.Include(l => l.Ward.District).FirstOrDefault(l => l.ListingID == id);
             if (listing == null) return HttpNotFound();
 
             var currentUserId = Convert.ToInt32(Session["UserID"]);

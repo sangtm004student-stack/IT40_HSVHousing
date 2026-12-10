@@ -19,7 +19,7 @@
             {
                 <div class="blog-card">
                     <a href="@Url.Action("Details", "Blog", new { id = post.PostID })" class="blog-card-link">
-                        <img src="@Url.Content(post.ImagePath ?? "~/assets/img/blog-placeholder.png")" alt="@post.Title" class="blog-card-img">
+                        <img src="@Url.Content(post.ImagePath ?? "~/Content/assets/img/blog-1.jpg")" alt="@post.Title" class="blog-card-img">
                         <div class="blog-card-body">
                             <span class="blog-date">@post.CreatedAt.ToString("dd/MM/yyyy")</span>
                             <h5 class="blog-title">@post.Title</h5>

@@ -72,32 +72,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Dynamic Ward/District Dropdowns (example for create-listing.html) ---
-    const districtSelect = document.getElementById('districtSelect');
-    const wardSelect = document.getElementById('wardSelect');
-
-    if (districtSelect && wardSelect) {
-        const wardsData = {
-            '1': ['Phường A', 'Phường B', 'Phường C'], // Wards for District 1
-            '2': ['Phường X', 'Phường Y'],             // Wards for District 2
-            // ... more data
-        };
-
-        const updateWards = () => {
-            const selectedDistrictId = districtSelect.value;
-            wardSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>'; // Reset wards
-
-            if (selectedDistrictId && wardsData[selectedDistrictId]) {
-                wardsData[selectedDistrictId].forEach(wardName => {
-                    const option = document.createElement('option');
-                    option.value = wardName; // Or ward ID from backend
-                    option.textContent = wardName;
-                    wardSelect.appendChild(option);
-                });
-            }
-        };
-
-        districtSelect.addEventListener('change', updateWards);
-        updateWards(); // Call initially to populate wards based on default district
-    }
 });

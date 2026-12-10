@@ -19,7 +19,7 @@
                 @{
                     var primaryImage = Model.ListingImages.FirstOrDefault(i => i.IsPrimary)?.ImagePath
                                     ?? Model.ListingImages.FirstOrDefault()?.ImagePath
-                                    ?? "~/Content/assets/img/placeholder.png";
+                                    ?? "~/Content/assets/img/listing-1.jpg";
                 }
                 <img src="@Url.Content(primaryImage)" alt="@Model.Title" class="detail-main-image" id="mainDetailImage">
 

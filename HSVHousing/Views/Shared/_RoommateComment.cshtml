@@ -3,7 +3,7 @@
 @foreach (var comment in Model)
 {
     <div class="comment-item" id="comment-@comment.CommentID">
-        <img src="@Url.Content(comment.User.AvatarPath ?? "~/Content/assets/img/avatar-default.png")" class="comment-avatar" alt="Avatar">
+        <img src="@Url.Content(comment.User.AvatarPath ?? "~/Content/assets/img/student-1.png")" class="comment-avatar" alt="Avatar">
         <div class="comment-content-wrapper">
             <div class="comment-content">
                 <strong>@(comment.User.FullName ?? "Người dùng")</strong>
@@ -27,7 +27,7 @@
                         <input type="hidden" name="postId" value="@comment.PostID" />
                         <input type="hidden" name="parentCommentId" value="@comment.CommentID" />
                         <div class="comment-form mt-2">
-                            <img src="@Url.Content(ViewBag.CurrentUserAvatar ?? "~/Content/assets/img/avatar-default.png")" class="comment-avatar" alt="My Avatar">
+                            <img src="@Url.Content(ViewBag.CurrentUserAvatar ?? "~/Content/assets/img/student-1.png")" class="comment-avatar" alt="My Avatar">
                             <textarea name="content" class="form-control" rows="1" placeholder="Viết trả lời..."></textarea>
                             <button type="submit" class="btn btn-sm btn-primary-cta">Gửi</button>
                         </div>
