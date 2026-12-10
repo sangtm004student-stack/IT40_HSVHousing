@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài liệu Flow & Chi tiết Code Bảo vệ Đồ án - HSVHousing</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-muted: #f1f5f9;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --success-soft: #dcfce7;
+            --warning: #d97706;
+            --warning-soft: #fef3c7;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --sidebar-bg: #0f172a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: #cbd5e1;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            overflow-y: auto;
+            padding: 20px 14px;
+            z-index: 100;
+        }
+        .sidebar-title {
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            padding: 6px 10px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 14px;
+        }
+        .sidebar-title span {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .nav-group {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            padding: 12px 10px 4px;
+            font-weight: 700;
+        }
+        .nav-link {
+            display: block;
+            padding: 8px 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13.5px;
+            margin-bottom: 2px;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        /* Main */
+        .main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 28px 36px 60px;
+            max-width: 1180px;
+        }
+        .topbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+        }
+        .topbar h1 { margin: 0; font-size: 22px; }
+        .topbar p { margin: 4px 0 0; font-size: 13.5px; color: var(--text-muted); }
+        .search-box {
+            padding: 9px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            width: 280px;
+            font-size: 13.5px;
+            outline: none;
+        }
+        .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+        section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px 26px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+        }
+        h2 {
+            margin: 0 0 14px;
+            font-size: 19px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+        h3 {
+            margin: 18px 0 10px;
+            font-size: 15.5px;
+            color: var(--primary);
+        }
+        p, li { font-size: 14px; color: var(--text-muted); }
+        strong { color: var(--text); }
+        code {
+            background: var(--surface-muted);
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 12.8px;
+            border: 1px solid var(--border);
+        }
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12.8px;
+            line-height: 1.5;
+            margin: 10px 0;
+        }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .card-mini {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .card-mini h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--text); }
+        .badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .b-blue { background: var(--primary-soft); color: var(--primary); }
+        .b-green { background: var(--success-soft); color: var(--success); }
+        .b-warn { background: var(--warning-soft); color: var(--warning); }
+        .b-red { background: var(--danger-soft); color: var(--danger); }
+
+        /* Flowchart boxes */
+        .flow-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .flow-step {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .flow-step small { display: block; font-weight: 400; color: var(--text-muted); font-size: 11.5px; }
+        .flow-arrow { font-weight: 700; color: var(--primary); font-size: 16px; }
+
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
+        th, td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; vertical-align: top; }
+        th { background: var(--surface-muted); font-weight: 600; color: var(--text); }
+
+        /* Accordion FAQ */
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .faq-q {
+            width: 100%;
+            text-align: left;
+            background: var(--bg);
+            border: none;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .faq-q:hover { background: var(--primary-soft); color: var(--primary); }
+        .faq-a {
+            display: none;
+            padding: 14px 16px;
+            background: #fff;
+            border-top: 1px solid var(--border);
+            font-size: 13.8px;
+            color: var(--text-muted);
+        }
+        .faq-item.open .faq-a { display: block; }
+
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 16px; }
+        }
+        @media print {
+            .sidebar, .search-box { display: none; }
+            .main { margin-left: 0; }
+            .faq-a { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-title">
+        HSVHousing Guide
+        <span>Tài liệu Flow & Bảo vệ Đồ án</span>
+    </div>
+    <div class="nav-group">Kiến trúc & CSDL</div>
+    <a class="nav-link" href="#overview">1. Kiến trúc & Công nghệ</a>
+    <a class="nav-link" href="#database">2. CSDL & Trạng thái (Status)</a>
+
+    <div class="nav-group">Luồng nghiệp vụ (Public)</div>
+    <a class="nav-link" href="#flow-auth">3. Đăng ký / Đăng nhập / Session</a>
+    <a class="nav-link" href="#flow-search">4. Tìm kiếm & Chi tiết phòng trọ</a>
+    <a class="nav-link" href="#flow-manage">5. Chủ trọ Quản lý tin đăng</a>
+    <a class="nav-link" href="#flow-roommate">6. Tìm ở ghép & Bình luận đa cấp</a>
+
+    <div class="nav-group">Luồng Quản trị (Admin)</div>
+    <a class="nav-link" href="#flow-admin">7. Kiến trúc Area Admin</a>
+    <a class="nav-link" href="#flow-ui">8. Toast, Confirm Modal & CKEditor</a>
+
+    <div class="nav-group">Chuẩn bị Bảo vệ</div>
+    <a class="nav-link" href="#faq">9. Bộ câu hỏi Hội đồng (Q&A)</a>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div>
+            <h1>Sơ đồ Flow & Chi tiết Code Dự án HSVHousing</h1>
+            <p>Hệ thống Web tìm kiếm nhà trọ & bạn ở ghép cho sinh viên — ASP.NET MVC 5 (.NET Framework 4.8) + EF6 + SQL Server</p>
+        </div>
+        <input type="text" id="searchInput" class="search-box" placeholder="Tìm nhanh (vd: BCrypt, BaseController, EF6...)">
+    </div>
+
+    <!-- 1. OVERVIEW -->
+    <section id="overview" class="searchable">
+        <h2>1. Kiến trúc tổng quan & Công nghệ</h2>
+        <div class="grid-3">
+            <div class="card-mini">
+                <h4>Mô hình MVC 5 + Areas</h4>
+                <p>Tách biệt rõ khu vực người dùng (<code>Controllers/</code>, <code>Views/</code>) và khu vực quản trị (<code>Areas/Admin/</code>) qua <code>AdminAreaRegistration.cs</code>.</p>
+            </div>
+            <div class="card-mini">
+                <h4>Database-First (EF6)</h4>
+                <p>Sử dụng <code>HSVHousingDBEntities</code> ánh xạ từ SQL Server (<code>HSVHousingModel.edmx</code>). Query dữ liệu bằng LINQ to Entities.</p>
+            </div>
+            <div class="card-mini">
+                <h4>Bảo mật & Giao diện</h4>
+                <p>Mật khẩu mã hóa <strong>BCrypt.Net</strong>, xác thực bằng <strong>FormsAuthentication</strong> + <code>GenericPrincipal</code>, chống CSRF bằng <code>[ValidateAntiForgeryToken]</code>, UI Bootstrap 5 + CKEditor 5.</p>
+            </div>
+        </div>
+
+        <h3>Chu trình xử lý 1 Request trong hệ thống</h3>
+        <div class="flow-row">
+            <div class="flow-step">1. Browser Request<small>GET/POST URL</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">2. RouteConfig / AdminArea<small>Khớp Controller & Action</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">3. BaseController<small>OnAuthentication & OnActionExecuting</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">4. Controller Action<small>Kiểm tra ModelState & gọi EF6</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">5. View / JsonResult<small>Razor render + ToastPartial</small></div>
+        </div>
+    </section>
+
+    <!-- 2. DATABASE -->
+    <section id="database" class="searchable">
+        <h2>2. Cơ sở dữ liệu (<code>HSVHousingDB</code> - 13 bảng) & Quy ước Status</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nhóm</th>
+                    <th>Tên bảng</th>
+                    <th>Khóa & Quan hệ chính</th>
+                    <th>Quy ước giá trị đặc biệt</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge b-blue">Người dùng</span></td>
+                    <td><code>Roles</code>, <code>Users</code></td>
+                    <td><code>Users.RoleID &rarr; Roles.RoleID</code></td>
+                    <td>RoleID: <code>1</code> Admin, <code>2</code> Landlord (Chủ trọ), <code>3</code> Student (Sinh viên). <code>IsActive</code>: <code>1</code> hoạt động, <code>0</code> bị khóa.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge b-green">Địa điểm & Danh mục</span></td>
+                    <td><code>Districts</code>, <code>Wards</code>, <code>Categories</code>, <code>Amenities</code></td>
+                    <td><code>Wards.DistrictID &rarr; Districts.DistrictID</code></td>
+                    <td>10 Quận Hà Nội và các Phường tương ứng; 6 loại hình nhà trọ; 6 tiện ích mặc định.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge b-warn">Tin nhà trọ</span></td>
+                    <td><code>Listings</code>, <code>ListingImages</code>, <code>ListingAmenities</code>, <code>Reviews</code></td>
+                    <td><code>WardID</code>, <code>CategoryID</code>, <code>UserID</code>. Bảng N-N <code>ListingAmenities</code>.</td>
+                    <td><code>Listings.Status</code>: <span class="badge b-warn">0</span> Chờ duyệt, <span class="badge b-green">1</span> Đã duyệt, <span class="badge b-red">2</span> Từ chối, <span class="badge b-blue">3</span> Đã cho thuê.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge b-red">Ở ghép & Blog</span></td>
+                    <td><code>RoommatePosts</code>, <code>RoommatePostComments</code>, <code>BlogPosts</code></td>
+                    <td><code>ParentCommentID &rarr; CommentID</code> (tự tham chiếu)</td>
+                    <td><code>RoommatePosts.Status</code>: <code>0</code> Chờ duyệt, <code>1</code> Đã duyệt, <code>2</code> Từ chối.<br><code>BlogPosts.Status</code>: <code>0</code> Nháp, <code>1</code> Đã đăng.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 3. AUTH FLOW -->
+    <section id="flow-auth" class="searchable">
+        <h2>3. Luồng Xác thực, Phân quyền & Khôi phục Session</h2>
+        <p>Liên quan tới: <code>Controllers/AccountController.cs</code>, <code>Controllers/BaseController.cs</code>, <code>Models/AccountViewModels.cs</code>.</p>
+
+        <h3>A. Luồng Đăng ký (<code>AccountController.Register</code> [HttpPost])</h3>
+        <div class="flow-row">
+            <div class="flow-step">Form Register<small>AuthViewModel.Register</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Kiểm tra trùng Email<small>db.Users.Any(u =&gt; u.Email == ...)</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Upload Avatar<small>Lưu vào ~/Uploads/Avatars/</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Hash Password<small>BCrypt.HashPassword()</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Chặn RoleID = 1<small>Chỉ cho Role 2 hoặc 3</small></div>
+        </div>
+
+        <h3>B. Luồng Đăng nhập & Cơ chế <code>BaseController</code></h3>
+        <div class="flow-row">
+            <div class="flow-step">Login POST<small>BCrypt.Verify(pass, hash)</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Check IsActive<small>Nếu false &rarr; báo khóa</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Update LastLogin<small>DateTime.Now</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">SetAuthCookie + Session<small>UserID, FullName, RoleID</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Redirect Manage/Index<small>Điều hướng theo RoleID</small></div>
+        </div>
+        <p><strong>Điểm ăn điểm khi bảo vệ (<code>BaseController.cs</code>):</strong></p>
+        <ul>
+            <li><code>OnAuthentication</code>: Khi request có cookie <code>FormsAuthentication</code>, hệ thống tìm user trong DB, lấy <code>RoleName</code> và gán <code>GenericPrincipal</code> vào <code>filterContext.Principal</code>. Nhờ vậy attribute <code>[Authorize(Roles = "Admin")]</code> mới hoạt động chính xác mà không cần ASP.NET Identity.</li>
+            <li><code>OnActionExecuting</code>: Nếu cookie đăng nhập vẫn còn hạn (2880 phút) nhưng <code>Session</code> bị hết hạn (20 phút), code tự động truy vấn lại DB để khôi phục <code>Session["UserID"]</code>, <code>Session["FullName"]</code>, <code>Session["RoleID"]</code>, đồng thời nạp <code>ViewBag.GlobalCategories</code> cho menu header.</li>
+        </ul>
+    </section>
+
+    <!-- 4. SEARCH & DETAILS -->
+    <section id="flow-search" class="searchable">
+        <h2>4. Luồng Tìm kiếm & Xem chi tiết phòng trọ</h2>
+        <p>Liên quan tới: <code>Controllers/HomeController.cs</code>, <code>Controllers/ListingController.cs</code>, <code>Views/Home/Index.cshtml</code>, <code>Views/Listing/Index.cshtml</code>, <code>Views/Listing/Details.cshtml</code>.</p>
+        <ul>
+            <li><strong>Dropdown động Quận &rarr; Phường:</strong> Khi chọn <code>#districtSelect</code>, jQuery gọi AJAX GET tới <code>HomeController.GetWardsByDistrict(districtId)</code>, trả về JSON <code>{ Value = WardID, Text = WardName }</code> để đổ vào <code>#wardSelect</code>.</li>
+            <li><strong>Lọc tin đa tiêu chí (<code>ListingController.Index</code>):</strong> Chỉ truy vấn tin <code>Status == 1</code>, áp dụng nối điều kiện <code>IQueryable</code> theo <code>districtId</code>, <code>wardId</code>, <code>categoryId</code>, <code>priceRange</code>, <code>areaRange</code>, sắp xếp mới nhất và phân trang 9 tin/trang (<code>ToPagedList(page, 9)</code>).</li>
+            <li><strong>Chi tiết & Tăng lượt xem (<code>ListingController.Details</code>):</strong> Eager loading (<code>.Include</code>) các bảng <code>User</code>, <code>Ward.District</code>, <code>ListingImages</code>, <code>Amenities</code>, <code>Reviews.User</code>. Tăng <code>listing.ViewCount++</code> và lưu DB.</li>
+            <li><strong>Đánh giá phòng (<code>ListingController.AddReview</code>):</strong> Yêu cầu <code>[Authorize]</code> + <code>[ValidateAntiForgeryToken]</code>. Kiểm tra <code>db.Reviews.Any(r =&gt; r.ListingID == ... &amp;&amp; r.UserID == currentUserId)</code> để đảm bảo mỗi sinh viên chỉ đánh giá 1 lần trên 1 phòng.</li>
+        </ul>
+    </section>
+
+    <!-- 5. MANAGE LISTING -->
+    <section id="flow-manage" class="searchable">
+        <h2>5. Luồng Chủ trọ Quản lý tin đăng (<code>ManageController</code>)</h2>
+        <p>Liên quan tới: <code>Controllers/ManageController.cs</code>, <code>Models/ManageViewModels.cs</code> (<code>ListingFormViewModel</code>), <code>Views/Manage/*</code>.</p>
+        <div class="flow-row">
+            <div class="flow-step">Manage/Index<small>Role 1 &rarr; Admin, Role 2 &rarr; MyListings, Role 3 &rarr; EditProfile</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">CreateListing / EditListing<small>Kiểm tra RoleID == 2 &amp; UserID sở hữu</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Lưu Amenities (N-N)<small>listing.Amenities.Clear() rồi Add lại</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Lưu / Xóa ListingImages<small>~/Uploads/Listings/ &amp; DeleteImageIds</small></div>
+            <span class="flow-arrow">&rarr;</span>
+            <div class="flow-step">Status<small>IsRented ? 3 : 0 (chờ duyệt)</small></div>
+        </div>
+        <p><strong>Lưu ý bảo mật quyền sở hữu (IDOR prevention):</strong> Ở mọi action <code>EditListing</code>, <code>DeleteListing</code>, <code>DeleteConfirmed</code>, controller luôn kiểm tra <code>if (listing.UserID != currentUserId) return new HttpStatusCodeResult(HttpStatusCode.Forbidden);</code> để chủ trọ A không thể sửa/xóa tin của chủ trọ B.</p>
+    </section>
+
+    <!-- 6. ROOMMATE -->
+    <section id="flow-roommate" class="searchable">
+        <h2>6. Luồng Tìm bạn ở ghép & Bình luận đa cấp (<code>RoommateController</code>)</h2>
+        <p>Liên quan tới: <code>Controllers/RoommateController.cs</code>, <code>Views/Roommate/Index.cshtml</code>, <code>Views/Shared/_RoommateComment.cshtml</code>.</p>
+        <ul>
+            <li><strong>Phân quyền đăng tin:</strong> Chỉ Sinh viên (<code>RoleID == 3</code>) mới được phép <code>Create</code> tin ở ghép. Khi tạo mới hoặc <code>Edit</code>, <code>Status</code> tự động đặt về <code>0</code> (Chờ Admin duyệt).</li>
+            <li><strong>Bình luận lồng nhau (Threaded Comments):</strong>
+                <ul>
+                    <li>Trong CSDL, bảng <code>RoommatePostComments</code> có cột <code>ParentCommentID</code> trỏ về chính <code>CommentID</code>.</li>
+                    <li>Ở View <code>Roommate/Index.cshtml</code>, chỉ lấy các bình luận gốc (<code>ParentCommentID == null</code>) truyền vào Partial View <code>_RoommateComment.cshtml</code>.</li>
+                    <li>Bên trong <code>_RoommateComment.cshtml</code>, nếu bình luận có con (<code>comment.RoommatePostComments1.Any()</code>), View tự gọi đệ quy <code>@Html.Partial("_RoommateComment", comment.RoommatePostComments1.OrderBy(r =&gt; r.CreatedAt))</code> để hiển thị các cấp trả lời.</li>
+                </ul>
+            </li>
+        </ul>
+    </section>
+
+    <!-- 7. ADMIN -->
+    <section id="flow-admin" class="searchable">
+        <h2>7. Kiến trúc Khu vực Quản trị (<code>Areas/Admin/</code>)</h2>
+        <p>Tất cả 8 Controllers trong <code>Areas/Admin/Controllers/</code> đều kế thừa <code>BaseController</code> và gắn <code>[Authorize(Roles = "Admin")]</code>.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Controller</th>
+                    <th>Chức năng chính</th>
+                    <th>Cơ chế xử lý kỹ thuật</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>DashboardController</code></td>
+                    <td>Thống kê tổng quan 12 chỉ số hệ thống</td>
+                    <td>Action <code>GetStatistics()</code> trả JSON: tổng user, user khóa, tin chờ/đã duyệt, reviews, điểm TB, doanh thu dự kiến.</td>
+                </tr>
+                <tr>
+                    <td><code>UserManagementController</code></td>
+                    <td>Danh sách, lọc, tìm kiếm, tạo user, Khóa/Mở/Xóa</td>
+                    <td><code>GetUsers</code> lọc theo <code>roleId</code>, <code>isActive</code>, <code>search</code>; chặn Admin tự khóa/xóa chính mình; kiểm tra dữ liệu liên quan trước khi xóa.</td>
+                </tr>
+                <tr>
+                    <td><code>ListingsController</code> &amp; <code>RoommatePostsController</code></td>
+                    <td>Duyệt (<code>Status=1</code>), Từ chối (<code>Status=2</code>), Xóa</td>
+                    <td>Materialize dữ liệu bằng <code>.ToList()</code> trước khi <code>.ToString("dd/MM/yyyy")</code> để tránh lỗi EF6; trả kèm <code>stats</code> trong JSON.</td>
+                </tr>
+                <tr>
+                    <td><code>BlogPostsController</code></td>
+                    <td>CRUD bài viết Blog, Xuất bản / Gỡ xuất bản</td>
+                    <td>Dùng <strong>CKEditor 5</strong> + <code>[ValidateInput(false)]</code>; upload ảnh vào <code>~/Uploads/Blog/</code>; khi Edit cập nhật từng trường để không mất <code>UserID</code> và <code>CreatedAt</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>ReviewsController</code> &amp; <code>RoommateCommentsController</code></td>
+                    <td>Quản lý, tìm kiếm, xóa đánh giá &amp; bình luận</td>
+                    <td>Lọc theo số sao / từ khóa, phân trang AJAX, thống kê theo ngày.</td>
+                </tr>
+                <tr>
+                    <td><code>ContentModerationController</code></td>
+                    <td>Kiểm duyệt nhanh tập trung 4 tab</td>
+                    <td><code>GetModerationData()</code> gom tin nhà trọ chờ duyệt, tin ở ghép chờ duyệt, đánh giá và bình luận mới nhất vào 1 màn hình.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 8. UI & TOASTS -->
+    <section id="flow-ui" class="searchable">
+        <h2>8. Hệ thống UI, Toast Validation & Confirm Modal</h2>
+        <ul>
+            <li><strong>Design System:</strong> <code>Content/admin.css</code> (Admin Panel) và <code>Content/public-ui.css</code> (Public Site) dùng bộ CSS Variables đồng nhất (font Inter, màu chủ đạo <code>#2563eb</code>, nền <code>#f8fafc</code>, sidebar/footer <code>#0f172a</code>).</li>
+            <li><strong>Toast Notification (<code>Views/Shared/_ToastPartial.cshtml</code>):</strong> Nhúng vào cả <code>_Layout.cshtml</code> và <code>_AdminLayout.cshtml</code>. Tự động đọc toàn bộ lỗi <code>ModelState</code>, <code>TempData</code> và sự kiện HTML5 <code>invalid</code> để hiển thị Toast góc trên phải; cung cấp hàm <code>window.showToast(message, type)</code>.</li>
+            <li><strong>Confirm Modal (<code>#globalConfirmModal</code>):</strong> Cung cấp hàm <code>window.showConfirm({ title, message, variant, showInput, onConfirm })</code> thay thế toàn bộ <code>confirm()</code> / <code>prompt()</code> mặc định của trình duyệt.</li>
+            <li><strong>UTF-8 with BOM:</strong> Toàn bộ 74 file <code>.cs</code> / <code>.cshtml</code> được lưu chuẩn UTF-8 with BOM để trình biên dịch Razor .NET Framework 4.8 hiển thị đúng tiếng Việt có dấu.</li>
+        </ul>
+    </section>
+
+    <!-- 9. FAQ -->
+    <section id="faq" class="searchable">
+        <h2>9. Bộ câu hỏi thường gặp khi Bảo vệ Đồ án (Q&amp;A)</h2>
+
+        <div class="faq-item open">
+            <button class="faq-q">Câu 1: Em mã hóa mật khẩu bằng gì? Vì sao không dùng MD5 hay SHA256? <span>+</span></button>
+            <div class="faq-a">
+                Em dùng thư viện <strong>BCrypt.Net</strong> (<code>BCrypt.Net.BCrypt.HashPassword</code> khi đăng ký/tạo user và <code>BCrypt.Verify</code> khi đăng nhập). Khác với MD5/SHA256 băm rất nhanh và dễ bị tấn công dò bảng cầu vồng (Rainbow Table), BCrypt tự động sinh <strong>Salt ngẫu nhiên</strong> cho mỗi mật khẩu và có <strong>Work Factor</strong> (độ trễ tính toán) nên chống brute-force hiệu quả hơn nhiều.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 2: Hệ thống phân quyền Admin / Chủ trọ / Sinh viên hoạt động như thế nào? <span>+</span></button>
+            <div class="faq-a">
+                Khi đăng nhập thành công, hệ thống tạo cookie bằng <code>FormsAuthentication.SetAuthCookie(user.Email, false)</code> và lưu thông tin vào <code>Session</code>. Tại <code>BaseController.OnAuthentication</code>, mỗi request đều được kiểm tra user trong DB và gán <code>GenericPrincipal</code> kèm tên Role (<code>"Admin"</code>, <code>"Landlord"</code>, <code>"Student"</code>). Nhờ vậy, các controller Admin chỉ cần gắn <code>[Authorize(Roles = "Admin")]</code> là ASP.NET MVC tự động chặn nếu không phải Admin. Ngoài ra, khi đăng ký ở <code>AccountController.Register</code>, code chỉ cho phép nhận <code>RoleID</code> là 2 hoặc 3 để tránh user tự gửi <code>RoleID=1</code> thành Admin.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 3: Tại sao khi Chủ trọ sửa tin đăng (<code>EditListing</code>) lại đưa <code>Status</code> về 0? <span>+</span></button>
+            <div class="faq-a">
+                Để đảm bảo tính kiểm duyệt nội dung: tránh trường hợp chủ trọ đăng tin hợp lệ để được Admin duyệt (<code>Status = 1</code>), sau đó sửa lại tiêu đề/mô tả chứa nội dung sai lệch hoặc vi phạm. Tuy nhiên, nếu chủ trọ bật công tắc <strong>Đánh dấu đã cho thuê</strong> (<code>IsRented = true</code>), hệ thống chuyển thẳng sang <code>Status = 3</code> để ẩn tin khỏi danh sách phòng trống mà không cần chờ duyệt lại.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 4: Khi dùng LINQ to Entities (EF6) trả JSON ngày tháng có gặp lỗi gì không? <span>+</span></button>
+            <div class="faq-a">
+                Có. EF6 dịch biểu thức LINQ sang câu lệnh SQL nên không thể dịch hàm C# như <code>.ToString("dd/MM/yyyy")</code> nếu gọi trước <code>.ToList()</code> (sẽ ném <code>NotSupportedException</code>). Cách xử lý trong dự án là <code>Select</code> các cột thô và gọi <code>.ToList()</code> để kéo dữ liệu trang hiện tại về bộ nhớ trước, sau đó mới gọi <code>.ToString("dd/MM/yyyy")</code> trên RAM.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 5: Chức năng bình luận trả lời nhiều cấp ở trang Tìm bạn ở ghép làm thế nào? <span>+</span></button>
+            <div class="faq-a">
+                Trong bảng <code>RoommatePostComments</code> có khóa ngoại tự tham chiếu <code>ParentCommentID</code> trỏ về <code>CommentID</code>. Ở trang danh sách chỉ truyền các bình luận gốc (<code>ParentCommentID == null</code>) vào Partial View <code>_RoommateComment.cshtml</code>, và bên trong Partial View đó gọi đệ quy chính nó cho tập <code>RoommatePostComments1</code> (các bình luận con).
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 6: Làm sao chống lỗi bảo mật CSRF và IDOR trong dự án? <span>+</span></button>
+            <div class="faq-a">
+                <ul>
+                    <li><strong>Chống CSRF:</strong> Tất cả form POST đều dùng <code>@Html.AntiForgeryToken()</code> kết hợp <code>[ValidateAntiForgeryToken]</code> trên Controller.</li>
+                    <li><strong>Chống IDOR (truy cập trái phép dữ liệu người khác):</strong> Ở <code>ManageController</code> (Sửa/Xóa tin nhà trọ) và <code>RoommateController</code> (Sửa/Xóa tin ở ghép), luôn kiểm tra <code>entity.UserID == currentUserId</code>, nếu không khớp trả về <code>403 Forbidden</code>. Ở Admin cũng chặn Admin tự khóa/xóa chính mình.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 7: Khi dùng CKEditor cho Blog, tại sao cần <code>[ValidateInput(false)]</code>? <span>+</span></button>
+            <div class="faq-a">
+                Mặc định ASP.NET MVC chặn request chứa thẻ HTML (như <code>&lt;p&gt;</code>, <code>&lt;h2&gt;</code>) để chống XSS. Vì CKEditor 5 sinh nội dung dạng HTML và chỉ dành cho <code>[Authorize(Roles = "Admin")]</code> sử dụng, các action <code>Create</code> và <code>Edit</code> trong <code>BlogPostsController</code> được gắn <code>[ValidateInput(false)]</code> để nhận HTML và hiển thị lại bằng <code>@Html.Raw(...)</code> ở trang <code>Blog/Details.cshtml</code>.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 8: Phân biệt <code>Session</code> và <code>Cookie</code>? Trong dự án này dùng mỗi loại để làm gì? <span>+</span></button>
+            <div class="faq-a">
+                <table>
+                    <thead>
+                        <tr><th>Tiêu chí</th><th>Cookie</th><th>Session</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Nơi lưu trữ</strong></td><td>Trình duyệt Client (giới hạn ~4KB/cookie)</td><td>Bộ nhớ Server (<code>mode="InProc"</code> trong <code>Web.config</code>)</td></tr>
+                        <tr><td><strong>Bảo mật</strong></td><td>Thấp hơn (client nhìn thấy/xóa được, phải mã hóa)</td><td>Cao hơn (client chỉ giữ <code>ASP.NET_SessionId</code>, không sửa được giá trị)</td></tr>
+                        <tr><td><strong>Thời gian sống</strong></td><td>Cấu hình lâu dài (trong dự án: FormsAuth <code>timeout="2880"</code> phút)</td><td>Ngắn hơn (trong dự án: <code>timeout="20"</code> phút không hoạt động)</td></tr>
+                        <tr><td><strong>Cách dùng trong dự án</strong></td><td><code>FormsAuthentication.SetAuthCookie(user.Email, false)</code> tạo cookie <code>.ASPXAUTH</code> định danh đăng nhập; <code>@Html.AntiForgeryToken()</code> cũng dùng cookie.</td><td>Lưu <code>Session["UserID"]</code>, <code>Session["FullName"]</code>, <code>Session["RoleID"]</code> để lấy nhanh ID/tên/quyền khi thao tác mà không phải query DB liên tục.</td></tr>
+                    </tbody>
+                </table>
+                <p><em>Lưu ý hay bị hỏi:</em> Nếu Session hết hạn (20 phút) mà Cookie vẫn còn (2880 phút) thì sao? &rarr; <code>BaseController.OnActionExecuting</code> tự động kiểm tra <code>User.Identity.IsAuthenticated &amp;&amp; Session["UserID"] == null</code> để truy vấn lại DB và khôi phục Session.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 9: Kết nối Database ở đâu trong code? Mapping dữ liệu kiểu gì? <span>+</span></button>
+            <div class="faq-a">
+                <ul>
+                    <li><strong>Nơi khai báo kết nối:</strong> Chuỗi kết nối nằm trong thẻ <code>&lt;connectionStrings&gt;</code> của <code>Web.config</code> với tên <code>name="HSVHousingDBEntities"</code> (trỏ tới SQL Server, database <code>HSVHousingDB</code>).</li>
+                    <li><strong>Nơi sử dụng trong C#:</strong> Lớp <code>HSVHousingDBEntities</code> (trong <code>Models/HSVHousingModel.Context.cs</code>) kế thừa <code>DbContext</code> và gọi <code>base("name=HSVHousingDBEntities")</code> để tự động đọc chuỗi kết nối từ <code>Web.config</code>. Các Controller khai báo <code>private HSVHousingDBEntities db = new HSVHousingDBEntities();</code> và giải phóng ở <code>Dispose()</code>.</li>
+                    <li><strong>Cơ chế Mapping (Database-First với EDMX):</strong> File <code>Models/HSVHousingModel.edmx</code> chứa 3 lớp XML (được nạp qua connection string <code>res://*/Models.HSVHousingModel.csdl|...ssdl|...msl</code>):
+                        <ul>
+                            <li><code>SSDL</code> (Store): Mô tả bảng, cột, khóa ngoại thực tế trong SQL Server.</li>
+                            <li><code>CSDL</code> (Conceptual): Mô tả các class C# (<code>Listing</code>, <code>User</code>, <code>Ward</code>...) và navigation properties.</li>
+                            <li><code>MSL</code> (Mapping): Ánh xạ cột SQL &harr; thuộc tính C# (kể cả bảng nối N-N <code>ListingAmenities</code> được map thẳng thành <code>ICollection&lt;Amenity&gt;</code> trong <code>Listing</code>).</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 10: Làm sao để Truy vấn (SELECT) và Insert / Update / Delete dữ liệu xuống Database bằng EF6? <span>+</span></button>
+            <div class="faq-a">
+                <ul>
+                    <li><strong>SELECT (Truy vấn):</strong> Dùng LINQ trên <code>DbSet</code>, kết hợp <code>.Include(...)</code> (Eager Loading) để JOIN bảng liên quan:
+                        <pre>var listings = db.Listings.Where(l =&gt; l.Status == 1).Include(l =&gt; l.Ward.District).ToList();</pre>
+                    </li>
+                    <li><strong>INSERT (Thêm mới):</strong> Tạo object Entity, gọi <code>.Add(...)</code> rồi <code>db.SaveChanges()</code> (EF tự sinh SQL <code>INSERT INTO</code> và tự điền lại <code>IDENTITY</code> ID vào object):
+                        <pre>db.Listings.Add(newListing);
+db.SaveChanges(); // Sau dòng này newListing.ListingID đã có giá trị từ SQL</pre>
+                    </li>
+                    <li><strong>UPDATE (Cập nhật):</strong> Tìm bản ghi bằng <code>Find(id)</code> hoặc <code>FirstOrDefault(...)</code>, sửa các thuộc tính (Change Tracker tự theo dõi) hoặc đánh dấu <code>db.Entry(entity).State = EntityState.Modified;</code>, rồi gọi <code>db.SaveChanges()</code>.</li>
+                    <li><strong>DELETE (Xóa):</strong> Tìm bản ghi, gọi <code>db.Listings.Remove(listing);</code> rồi <code>db.SaveChanges()</code>.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <button class="faq-q">Câu 11: Tại sao phải dùng <code>ViewModel</code> (như <code>ListingFormViewModel</code>, <code>AuthViewModel</code>) mà không truyền thẳng Entity ra View? <span>+</span></button>
+            <div class="faq-a">
+                <ul>
+                    <li><strong>Bảo mật (chống Over-posting):</strong> Chỉ nhận đúng các trường form cho phép, tránh người dùng tự truyền thêm trường nhạy cảm như <code>Status</code>, <code>RoleID</code>, <code>UserID</code>.</li>
+                    <li><strong>Validation &amp; UI linh hoạt:</strong> Tách riêng validation cho Form (như <code>ConfirmPassword</code>, <code>IsRented</code>, <code>HttpPostedFileBase ImageFiles</code>) và chứa thêm dữ liệu phụ trợ cho View (như <code>SelectList CategoryList</code>, <code>DistrictList</code>, <code>WardList</code>) mà bảng SQL không có.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    // FAQ Accordion
+    document.querySelectorAll('.faq-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+            btn.parentElement.classList.toggle('open');
+        });
+    });
+
+    // Quick Search filter
+    document.getElementById('searchInput').addEventListener('input', function () {
+        const kw = this.value.trim().toLowerCase();
+        document.querySelectorAll('.searchable').forEach(sec => {
+            if (!kw || sec.textContent.toLowerCase().includes(kw)) {
+                sec.style.display = '';
+            } else {
+                sec.style.display = 'none';
+            }
+        });
+        if (kw) {
+            document.querySelectorAll('.faq-item').forEach(item => {
+                if (item.textContent.toLowerCase().includes(kw)) {
+                    item.classList.add('open');
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>
