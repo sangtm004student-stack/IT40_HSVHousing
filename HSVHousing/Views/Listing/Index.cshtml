@@ -53,7 +53,7 @@
                                 @{
                                     var primaryImage = item.ListingImages.FirstOrDefault(i => i.IsPrimary)?.ImagePath
                                                     ?? item.ListingImages.FirstOrDefault()?.ImagePath
-                                                    ?? "~/Content/assets/img/placeholder.png";
+                                                    ?? "~/Content/assets/img/listing-1.jpg";
                                 }
                                 <img src="@Url.Content(primaryImage)" alt="@item.Title">
                                 <div class="listing-card-tags">
@@ -96,7 +96,7 @@
 
             @* --- ĐIỀU KHIỂN PHÂN TRANG --- *@
             <div class="pagination-controls text-center mt-5">
-                @Html.PagedListPager(Model, page => Url.Action("Index", new { page, districtId = ViewBag.SelectedDistrict, priceRange = ViewBag.SelectedPrice, areaRange = ViewBag.SelectedArea }),
+                @Html.PagedListPager(Model, page => Url.Action("Index", new { page, districtId = ViewBag.SelectedDistrict, wardId = ViewBag.SelectedWard, categoryId = ViewBag.SelectedCategory, priceRange = ViewBag.SelectedPrice, areaRange = ViewBag.SelectedArea }),
                     new PagedListRenderOptions
                     {
                         ContainerDivClasses = new[] { "d-flex", "justify-content-center" },
@@ -119,3 +119,36 @@
 
     </section>
 </main>
+
+@section Scripts {
+<script>
+    $(document).ready(function () {
+        var selectedWard = '@(ViewBag.SelectedWard ?? "")';
+
+        function loadWards(districtId, wardToSelect) {
+            var wardSelect = $('#wardSelect');
+            wardSelect.empty().append('<option value="">Chọn Phường/Xã</option>');
+            if (!districtId) return;
+
+            $.getJSON('@Url.Action("GetWardsByDistrict", "Home")', { districtId: districtId }, function (data) {
+                $.each(data, function (i, ward) {
+                    var opt = $('<option></option>').val(ward.Value).text(ward.Text);
+                    if (wardToSelect && String(ward.Value) === String(wardToSelect)) {
+                        opt.prop('selected', true);
+                    }
+                    wardSelect.append(opt);
+                });
+            });
+        }
+
+        var initialDistrict = $('#districtSelect').val();
+        if (initialDistrict) {
+            loadWards(initialDistrict, selectedWard);
+        }
+
+        $('#districtSelect').change(function () {
+            loadWards($(this).val(), '');
+        });
+    });
+</script>
+}

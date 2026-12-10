@@ -1,0 +1,189 @@
+﻿@using System.Web.Script.Serialization
+@{
+    var serializer = new JavaScriptSerializer();
+    var toastItems = new System.Collections.Generic.List<object>();
+
+    if (TempData["SuccessMessage"] != null)
+    {
+        toastItems.Add(new { message = TempData["SuccessMessage"].ToString(), type = "success" });
+    }
+    if (TempData["ReviewSuccess"] != null)
+    {
+        toastItems.Add(new { message = TempData["ReviewSuccess"].ToString(), type = "success" });
+    }
+    if (TempData["ErrorMessage"] != null)
+    {
+        toastItems.Add(new { message = TempData["ErrorMessage"].ToString(), type = "danger" });
+    }
+    if (TempData["ReviewError"] != null)
+    {
+        toastItems.Add(new { message = TempData["ReviewError"].ToString(), type = "danger" });
+    }
+
+    if (!ViewData.ModelState.IsValid)
+    {
+        foreach (var state in ViewData.ModelState.Values)
+        {
+            foreach (var error in state.Errors)
+            {
+                if (!string.IsNullOrWhiteSpace(error.ErrorMessage))
+                {
+                    toastItems.Add(new { message = error.ErrorMessage, type = "danger" });
+                }
+            }
+        }
+    }
+}
+
+<div id="globalToastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090; max-width: 420px;"></div>
+
+<!-- Global Modern Confirm / Prompt Modal -->
+<div class="modal fade" id="globalConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+            <div class="modal-body p-4">
+                <div class="d-flex align-items-start gap-3">
+                    <div id="confirmModalIconBox" class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
+                        <i id="confirmModalIcon" class="fas fa-exclamation-triangle fs-5"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 id="confirmModalTitle" class="fw-bold mb-1" style="font-size: 16px; color: #0f172a;">Xác nhận</h5>
+                        <p id="confirmModalMessage" class="mb-0" style="font-size: 13.5px; color: #64748b; white-space: pre-line;"></p>
+                        <div id="confirmModalInputWrap" class="mt-3 d-none">
+                            <input type="text" id="confirmModalInput" class="form-control" placeholder="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4 d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal" style="font-size: 13.5px; border-radius: 8px;">Hủy</button>
+                <button type="button" id="confirmModalOkBtn" class="btn btn-danger px-3" style="font-size: 13.5px; border-radius: 8px;">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.showConfirm = function (options) {
+        var opts = options || {};
+        var variant = opts.variant || 'danger';
+        var styles = {
+            danger:  { bg: '#fee2e2', color: '#dc2626', icon: 'fa-trash-alt', btn: 'btn-danger' },
+            warning: { bg: '#fef3c7', color: '#d97706', icon: 'fa-exclamation-triangle', btn: 'btn-warning text-dark' },
+            success: { bg: '#dcfce7', color: '#16a34a', icon: 'fa-check-circle', btn: 'btn-success' },
+            primary: { bg: '#eff6ff', color: '#2563eb', icon: 'fa-question-circle', btn: 'btn-primary' }
+        }[variant] || { bg: '#fee2e2', color: '#dc2626', icon: 'fa-exclamation-triangle', btn: 'btn-danger' };
+
+        var iconBox = document.getElementById('confirmModalIconBox');
+        var iconEl = document.getElementById('confirmModalIcon');
+        var titleEl = document.getElementById('confirmModalTitle');
+        var msgEl = document.getElementById('confirmModalMessage');
+        var inputWrap = document.getElementById('confirmModalInputWrap');
+        var inputEl = document.getElementById('confirmModalInput');
+        var okBtn = document.getElementById('confirmModalOkBtn');
+
+        iconBox.style.backgroundColor = styles.bg;
+        iconBox.style.color = styles.color;
+        iconEl.className = 'fas ' + styles.icon + ' fs-5';
+        titleEl.textContent = opts.title || 'Xác nhận thao tác';
+        msgEl.textContent = opts.message || 'Bạn có chắc chắn muốn thực hiện?';
+        okBtn.textContent = opts.confirmText || 'Xác nhận';
+        okBtn.className = 'btn px-3 ' + styles.btn;
+
+        if (opts.showInput) {
+            inputWrap.classList.remove('d-none');
+            inputEl.value = '';
+            inputEl.placeholder = opts.inputPlaceholder || '';
+        } else {
+            inputWrap.classList.add('d-none');
+            inputEl.value = '';
+        }
+
+        var modalEl = document.getElementById('globalConfirmModal');
+        var bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+        var newOkBtn = okBtn.cloneNode(true);
+        okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+        newOkBtn.addEventListener('click', function () {
+            var val = inputEl.value;
+            bsModal.hide();
+            if (typeof opts.onConfirm === 'function') {
+                opts.onConfirm(val);
+            }
+        });
+
+        bsModal.show();
+    };
+    window.showToast = function (message, type) {
+        if (!message) return;
+        type = type || 'danger';
+
+        var container = document.getElementById('globalToastContainer');
+        if (!container) return;
+
+        var config = {
+            success: { bg: '#16a34a', icon: 'fa-check-circle', title: 'Thành công' },
+            danger:  { bg: '#dc2626', icon: 'fa-exclamation-circle', title: 'Lỗi' },
+            warning: { bg: '#d97706', icon: 'fa-exclamation-triangle', title: 'Cảnh báo' },
+            info:    { bg: '#2563eb', icon: 'fa-info-circle', title: 'Thông báo' }
+        }[type] || { bg: '#dc2626', icon: 'fa-exclamation-circle', title: 'Thông báo' };
+
+        var toastEl = document.createElement('div');
+        toastEl.className = 'toast align-items-center border-0 shadow-lg mb-2';
+        toastEl.setAttribute('role', 'alert');
+        toastEl.setAttribute('aria-live', 'assertive');
+        toastEl.setAttribute('aria-atomic', 'true');
+        toastEl.style.borderRadius = '10px';
+        toastEl.style.overflow = 'hidden';
+        toastEl.style.backgroundColor = '#ffffff';
+        toastEl.style.borderLeft = '4px solid ' + config.bg;
+
+        var tmp = document.createElement('div');
+        tmp.textContent = message;
+        var safeMsg = tmp.innerHTML;
+        toastEl.innerHTML =
+            '<div class="d-flex align-items-start p-3 gap-2">' +
+                '<i class="fas ' + config.icon + ' mt-1" style="color:' + config.bg + '; font-size: 16px;"></i>' +
+                '<div class="flex-grow-1" style="font-size: 13.5px; color: #0f172a;">' +
+                    '<div class="fw-semibold mb-1" style="font-size: 13px; color:' + config.bg + ';">' + config.title + '</div>' +
+                    '<div>' + safeMsg + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close" style="font-size: 11px;"></button>' +
+            '</div>';
+
+        container.appendChild(toastEl);
+
+        if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+            var bsToast = new bootstrap.Toast(toastEl, { delay: 4500 });
+            bsToast.show();
+            toastEl.addEventListener('hidden.bs.toast', function () {
+                toastEl.remove();
+            });
+        } else {
+            toastEl.classList.add('show');
+            setTimeout(function () { toastEl.remove(); }, 4500);
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var initialToasts = @Html.Raw(serializer.Serialize(toastItems));
+        if (Array.isArray(initialToasts)) {
+            initialToasts.forEach(function (item) {
+                window.showToast(item.message, item.type);
+            });
+        }
+
+        // Hiển thị toast cho lỗi validation HTML5 khi submit form
+        document.addEventListener('invalid', function (e) {
+            var target = e.target;
+            if (target && target.validationMessage) {
+                var label = '';
+                if (target.id) {
+                    var lbl = document.querySelector('label[for="' + target.id + '"]');
+                    if (lbl) label = lbl.textContent.replace('*', '').trim() + ': ';
+                }
+                window.showToast(label + target.validationMessage, 'danger');
+            }
+        }, true);
+    });
+</script>

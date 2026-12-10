@@ -193,11 +193,17 @@ function generateStars(rating) {
 }
 
 function deleteReview(reviewId) {
-    if (confirm('Bạn có chắc muốn XÓA đánh giá này?\n\nHành động này không thể hoàn tác!')) {
-        $.post('@Url.Action("Delete", "Reviews", new { area = "Admin" })', { id: reviewId })
-            .done(function(res) { alert(res.message); if (res.success) loadReviews(currentPage); })
-            .fail(function() { alert('Lỗi khi xóa đánh giá!'); });
-    }
+    showConfirm({
+        title: 'Xóa đánh giá',
+        message: 'Bạn có chắc muốn XÓA đánh giá này?\nHành động này không thể hoàn tác!',
+        confirmText: 'Xóa đánh giá',
+        variant: 'danger',
+        onConfirm: function() {
+            $.post('@Url.Action("Delete", "Reviews", new { area = "Admin" })', { id: reviewId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadReviews(currentPage); })
+                .fail(function() { showToast('Lỗi khi xóa đánh giá!', 'danger'); });
+        }
+    });
 }
 
 function displayPagination(totalPages, currentPage) {

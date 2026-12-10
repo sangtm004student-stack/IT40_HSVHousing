@@ -103,6 +103,7 @@
     @* Cho phép các trang con nạp các script riêng *@
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
+    @Html.Partial("~/Views/Shared/_ToastPartial.cshtml")
     @RenderSection("scripts", required: false)
 </body>
 </html>

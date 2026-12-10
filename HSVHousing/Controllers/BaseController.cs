@@ -33,6 +33,17 @@ namespace HSVHousing.Controllers
         {
             base.OnActionExecuting(filterContext);
 
+            if (User.Identity.IsAuthenticated && Session["UserID"] == null)
+            {
+                var user = db.Users.FirstOrDefault(u => u.Email == User.Identity.Name);
+                if (user != null && user.IsActive)
+                {
+                    Session["UserID"] = user.UserID;
+                    Session["FullName"] = user.FullName;
+                    Session["RoleID"] = user.RoleID;
+                }
+            }
+
             var categories = db.Categories.OrderBy(c => c.CategoryName).ToList();
 
             ViewBag.GlobalCategories = categories;

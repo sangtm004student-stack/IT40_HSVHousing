@@ -15,11 +15,6 @@
                 <button class="tab-button @(ViewBag.ActiveTab == "Register" ? "active" : "")" id="registerTabBtn">ĐĂNG KÝ</button>
             </div>
 
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-            }
-
             @* --- FORM ĐĂNG NHẬP --- *@
             @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "auth-form " + (ViewBag.ActiveTab == "Register" ? "d-none" : ""), id = "loginForm" }))
             {

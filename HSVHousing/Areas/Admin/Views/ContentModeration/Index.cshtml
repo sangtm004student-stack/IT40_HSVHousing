@@ -270,21 +270,30 @@ function renderComments(items) {
 }
 
 function moderateAction(url, id, confirmMsg) {
-    if (!confirm(confirmMsg)) return;
-    $.ajax({
-        url: url,
-        type: 'POST',
-        data: { id: id },
-        success: function (res) {
-            if (res.success) {
-                alert(res.message);
-                loadModerationData();
-            } else {
-                alert('Lỗi: ' + res.message);
-            }
-        },
-        error: function () {
-            alert('Lỗi khi thực hiện thao tác!');
+    var isDanger = confirmMsg.toLowerCase().indexOf('xóa') !== -1;
+    var isSuccess = confirmMsg.toLowerCase().indexOf('duyệt') !== -1;
+    showConfirm({
+        title: 'Xác nhận kiểm duyệt',
+        message: confirmMsg,
+        confirmText: 'Xác nhận',
+        variant: isDanger ? 'danger' : (isSuccess ? 'success' : 'warning'),
+        onConfirm: function () {
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    if (res.success) {
+                        showToast(res.message, 'success');
+                        loadModerationData();
+                    } else {
+                        showToast(res.message, 'danger');
+                    }
+                },
+                error: function () {
+                    showToast('Lỗi khi thực hiện thao tác!', 'danger');
+                }
+            });
         }
     });
 }

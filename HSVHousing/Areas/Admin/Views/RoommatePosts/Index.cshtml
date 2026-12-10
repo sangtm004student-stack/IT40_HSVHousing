@@ -214,27 +214,45 @@ function viewPost() {
 }
 
 function approvePost(postId) {
-    if (confirm('Bạn có chắc muốn duyệt tin này?')) {
-        $.post('@Url.Action("Approve", "RoommatePosts", new { area = "Admin" })', { id: postId })
-            .done(function(res) { alert(res.message); if (res.success) loadRoommatePosts(currentPage); })
-            .fail(function() { alert('Lỗi khi duyệt tin!'); });
-    }
+    showConfirm({
+        title: 'Duyệt tin ở ghép',
+        message: 'Bạn có chắc muốn duyệt tin này?',
+        confirmText: 'Duyệt tin',
+        variant: 'success',
+        onConfirm: function() {
+            $.post('@Url.Action("Approve", "RoommatePosts", new { area = "Admin" })', { id: postId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadRoommatePosts(currentPage); })
+                .fail(function() { showToast('Lỗi khi duyệt tin!', 'danger'); });
+        }
+    });
 }
 
 function rejectPost(postId) {
-    if (confirm('Bạn có chắc muốn từ chối tin này?')) {
-        $.post('@Url.Action("Reject", "RoommatePosts", new { area = "Admin" })', { id: postId })
-            .done(function(res) { alert(res.message); if (res.success) loadRoommatePosts(currentPage); })
-            .fail(function() { alert('Lỗi khi từ chối tin!'); });
-    }
+    showConfirm({
+        title: 'Từ chối tin ở ghép',
+        message: 'Bạn có chắc muốn từ chối tin này?',
+        confirmText: 'Từ chối',
+        variant: 'warning',
+        onConfirm: function() {
+            $.post('@Url.Action("Reject", "RoommatePosts", new { area = "Admin" })', { id: postId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadRoommatePosts(currentPage); })
+                .fail(function() { showToast('Lỗi khi từ chối tin!', 'danger'); });
+        }
+    });
 }
 
 function deletePost(postId) {
-    if (confirm('Bạn có chắc muốn XÓA VĨNH VIỄN tin này?\n\nHành động này không thể hoàn tác!')) {
-        $.post('@Url.Action("Delete", "RoommatePosts", new { area = "Admin" })', { id: postId })
-            .done(function(res) { alert(res.message); if (res.success) loadRoommatePosts(currentPage); })
-            .fail(function() { alert('Lỗi khi xóa tin!'); });
-    }
+    showConfirm({
+        title: 'Xóa vĩnh viễn tin ở ghép',
+        message: 'Bạn có chắc muốn XÓA VĨNH VIỄN tin này?\nHành động này không thể hoàn tác!',
+        confirmText: 'Xóa vĩnh viễn',
+        variant: 'danger',
+        onConfirm: function() {
+            $.post('@Url.Action("Delete", "RoommatePosts", new { area = "Admin" })', { id: postId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadRoommatePosts(currentPage); })
+                .fail(function() { showToast('Lỗi khi xóa tin!', 'danger'); });
+        }
+    });
 }
 
 function displayPagination(totalPages, currentPage) {

@@ -210,28 +210,47 @@ function viewDetails(listingId) {
 }
 
 function approveListing(listingId) {
-    if (confirm('Bạn có chắc muốn duyệt tin đăng này?')) {
-        $.post('@Url.Action("Approve", "Listings", new { area = "Admin" })', { id: listingId })
-            .done(function(res) { alert(res.message); if (res.success) loadListings(currentPage); })
-            .fail(function() { alert('Lỗi khi duyệt tin đăng!'); });
-    }
+    showConfirm({
+        title: 'Duyệt tin đăng',
+        message: 'Bạn có chắc muốn duyệt tin đăng này?',
+        confirmText: 'Duyệt tin',
+        variant: 'success',
+        onConfirm: function() {
+            $.post('@Url.Action("Approve", "Listings", new { area = "Admin" })', { id: listingId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadListings(currentPage); })
+                .fail(function() { showToast('Lỗi khi duyệt tin đăng!', 'danger'); });
+        }
+    });
 }
 
 function rejectListing(listingId) {
-    const reason = prompt('Nhập lý do từ chối (tùy chọn):');
-    if (reason !== null) {
-        $.post('@Url.Action("Reject", "Listings", new { area = "Admin" })', { id: listingId, reason: reason })
-            .done(function(res) { alert(res.message); if (res.success) loadListings(currentPage); })
-            .fail(function() { alert('Lỗi khi từ chối tin đăng!'); });
-    }
+    showConfirm({
+        title: 'Từ chối tin đăng',
+        message: 'Bạn có thể nhập lý do từ chối bên dưới (tùy chọn):',
+        confirmText: 'Từ chối',
+        variant: 'warning',
+        showInput: true,
+        inputPlaceholder: 'Nhập lý do từ chối...',
+        onConfirm: function(reason) {
+            $.post('@Url.Action("Reject", "Listings", new { area = "Admin" })', { id: listingId, reason: reason || '' })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadListings(currentPage); })
+                .fail(function() { showToast('Lỗi khi từ chối tin đăng!', 'danger'); });
+        }
+    });
 }
 
 function deleteListing(listingId) {
-    if (confirm('Bạn có chắc muốn XÓA VĨNH VIỄN tin đăng này?\n\nHành động này không thể hoàn tác!')) {
-        $.post('@Url.Action("Delete", "Listings", new { area = "Admin" })', { id: listingId })
-            .done(function(res) { alert(res.message); if (res.success) loadListings(currentPage); })
-            .fail(function() { alert('Lỗi khi xóa tin đăng!'); });
-    }
+    showConfirm({
+        title: 'Xóa vĩnh viễn tin đăng',
+        message: 'Bạn có chắc muốn XÓA VĨNH VIỄN tin đăng này?\nHành động này không thể hoàn tác!',
+        confirmText: 'Xóa vĩnh viễn',
+        variant: 'danger',
+        onConfirm: function() {
+            $.post('@Url.Action("Delete", "Listings", new { area = "Admin" })', { id: listingId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadListings(currentPage); })
+                .fail(function() { showToast('Lỗi khi xóa tin đăng!', 'danger'); });
+        }
+    });
 }
 
 function displayPagination(totalPages, currentPage) {

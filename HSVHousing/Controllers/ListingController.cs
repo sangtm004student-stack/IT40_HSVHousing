@@ -13,7 +13,7 @@ namespace HSVHousing.Controllers
         private HSVHousingDBEntities db = new HSVHousingDBEntities();
 
         // GET: /Listing/ or /Listing/Index
-        public ActionResult Index(int? districtId, string priceRange, string areaRange, int? categoryId, int page = 1)
+        public ActionResult Index(int? districtId, int? wardId, string priceRange, string areaRange, int? categoryId, int page = 1)
         {
             // Bắt đầu với một truy vấn cơ sở, chưa thực thi
             var listingsQuery = db.Listings.AsQueryable();
@@ -28,6 +28,11 @@ namespace HSVHousing.Controllers
             if (districtId.HasValue && districtId > 0)
             {
                 listingsQuery = listingsQuery.Where(l => l.Ward.DistrictID == districtId.Value);
+            }
+
+            if (wardId.HasValue && wardId > 0)
+            {
+                listingsQuery = listingsQuery.Where(l => l.WardID == wardId.Value);
             }
 
             if (categoryId.HasValue && categoryId > 0)
@@ -67,6 +72,8 @@ namespace HSVHousing.Controllers
 
             // Giữ lại giá trị lọc của người dùng để hiển thị lại trên View
             ViewBag.SelectedDistrict = districtId;
+            ViewBag.SelectedWard = wardId;
+            ViewBag.SelectedCategory = categoryId;
             ViewBag.SelectedPrice = priceRange;
             ViewBag.SelectedArea = areaRange;
 

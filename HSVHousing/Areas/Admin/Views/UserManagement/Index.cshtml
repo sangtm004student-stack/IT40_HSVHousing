@@ -133,7 +133,6 @@
             </div>
             <form id="addUserForm">
                 <div class="modal-body">
-                    <div id="addUserAlert" class="alert alert-danger d-none"></div>
                     <div class="mb-3">
                         <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="newFullName" required>
@@ -221,8 +220,6 @@ function loadUsers(page) {
 
 $('#addUserForm').on('submit', function(e) {
     e.preventDefault();
-    const alertBox = $('#addUserAlert');
-    alertBox.addClass('d-none');
 
     $.ajax({
         url: '@Url.Action("CreateUser", "UserManagement", new { area = "Admin" })',
@@ -238,14 +235,14 @@ $('#addUserForm').on('submit', function(e) {
             if (res.success) {
                 $('#addUserModal').modal('hide');
                 $('#addUserForm')[0].reset();
-                alert(res.message);
+                showToast(res.message, 'success');
                 loadUsers(1);
             } else {
-                alertBox.text(res.message).removeClass('d-none');
+                showToast(res.message, 'danger');
             }
         },
         error: function() {
-            alertBox.text('Lỗi kết nối máy chủ!').removeClass('d-none');
+            showToast('Lỗi kết nối máy chủ!', 'danger');
         }
     });
 });
@@ -300,36 +297,54 @@ function displayUsers(users) {
 }
 
 function banUser(userId) {
-    if (confirm('Bạn có chắc muốn KHÓA tài khoản này?')) {
-        $.post('@Url.Action("BanUser", "UserManagement", new { area = "Admin" })', { userId: userId })
-            .done(function(response) {
-                alert(response.message);
-                if (response.success) loadUsers(currentPage);
-            })
-            .fail(function() { alert('Lỗi khi khóa tài khoản!'); });
-    }
+    showConfirm({
+        title: 'Khóa tài khoản',
+        message: 'Bạn có chắc muốn KHÓA tài khoản này?',
+        confirmText: 'Khóa tài khoản',
+        variant: 'warning',
+        onConfirm: function() {
+            $.post('@Url.Action("BanUser", "UserManagement", new { area = "Admin" })', { userId: userId })
+                .done(function(response) {
+                    showToast(response.message, response.success ? 'success' : 'danger');
+                    if (response.success) loadUsers(currentPage);
+                })
+                .fail(function() { showToast('Lỗi khi khóa tài khoản!', 'danger'); });
+        }
+    });
 }
 
 function unbanUser(userId) {
-    if (confirm('Bạn có chắc muốn MỞ KHÓA tài khoản này?')) {
-        $.post('@Url.Action("UnbanUser", "UserManagement", new { area = "Admin" })', { userId: userId })
-            .done(function(response) {
-                alert(response.message);
-                if (response.success) loadUsers(currentPage);
-            })
-            .fail(function() { alert('Lỗi khi mở khóa tài khoản!'); });
-    }
+    showConfirm({
+        title: 'Mở khóa tài khoản',
+        message: 'Bạn có chắc muốn MỞ KHÓA tài khoản này?',
+        confirmText: 'Mở khóa',
+        variant: 'success',
+        onConfirm: function() {
+            $.post('@Url.Action("UnbanUser", "UserManagement", new { area = "Admin" })', { userId: userId })
+                .done(function(response) {
+                    showToast(response.message, response.success ? 'success' : 'danger');
+                    if (response.success) loadUsers(currentPage);
+                })
+                .fail(function() { showToast('Lỗi khi mở khóa tài khoản!', 'danger'); });
+        }
+    });
 }
 
 function deleteUser(userId) {
-    if (confirm('Bạn có chắc muốn XÓA VĨNH VIỄN tài khoản này?\n\nHành động này không thể hoàn tác!')) {
-        $.post('@Url.Action("DeleteUser", "UserManagement", new { area = "Admin" })', { userId: userId })
-            .done(function(response) {
-                alert(response.message);
-                if (response.success) loadUsers(currentPage);
-            })
-            .fail(function() { alert('Lỗi khi xóa tài khoản!'); });
-    }
+    showConfirm({
+        title: 'Xóa vĩnh viễn tài khoản',
+        message: 'Bạn có chắc muốn XÓA VĨNH VIỄN tài khoản này?\nHành động này không thể hoàn tác!',
+        confirmText: 'Xóa vĩnh viễn',
+        variant: 'danger',
+        onConfirm: function() {
+            $.post('@Url.Action("DeleteUser", "UserManagement", new { area = "Admin" })', { userId: userId })
+                .done(function(response) {
+                    showToast(response.message, response.success ? 'success' : 'danger');
+                    if (response.success) loadUsers(currentPage);
+                })
+                .fail(function() { showToast('Lỗi khi xóa tài khoản!', 'danger'); });
+        }
+    });
 }
 
 function displayPagination(totalPages, currentPage) {

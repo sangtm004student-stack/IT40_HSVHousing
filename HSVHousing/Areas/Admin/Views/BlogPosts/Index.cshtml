@@ -13,14 +13,6 @@
     </a>
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="fas fa-check-circle me-1"></i> @TempData["SuccessMessage"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
-
 <!-- Statistics Cards -->
 <div class="row g-3 mb-4">
     <div class="col-md-4">
@@ -205,27 +197,45 @@ function editPost(postId) {
 }
 
 function publishPost(postId) {
-    if (confirm('Bạn có chắc muốn xuất bản bài viết này?')) {
-        $.post('@Url.Action("Publish", "BlogPosts", new { area = "Admin" })', { id: postId })
-            .done(function(res) { alert(res.message); if (res.success) loadBlogPosts(currentPage); })
-            .fail(function() { alert('Lỗi khi xuất bản bài viết!'); });
-    }
+    showConfirm({
+        title: 'Xuất bản bài viết',
+        message: 'Bạn có chắc muốn xuất bản bài viết này?',
+        confirmText: 'Xuất bản',
+        variant: 'success',
+        onConfirm: function() {
+            $.post('@Url.Action("Publish", "BlogPosts", new { area = "Admin" })', { id: postId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadBlogPosts(currentPage); })
+                .fail(function() { showToast('Lỗi khi xuất bản bài viết!', 'danger'); });
+        }
+    });
 }
 
 function unpublishPost(postId) {
-    if (confirm('Bạn có chắc muốn gỡ xuất bản bài viết này?')) {
-        $.post('@Url.Action("Unpublish", "BlogPosts", new { area = "Admin" })', { id: postId })
-            .done(function(res) { alert(res.message); if (res.success) loadBlogPosts(currentPage); })
-            .fail(function() { alert('Lỗi khi gỡ xuất bản!'); });
-    }
+    showConfirm({
+        title: 'Gỡ xuất bản bài viết',
+        message: 'Bạn có chắc muốn gỡ xuất bản bài viết này?',
+        confirmText: 'Gỡ xuất bản',
+        variant: 'warning',
+        onConfirm: function() {
+            $.post('@Url.Action("Unpublish", "BlogPosts", new { area = "Admin" })', { id: postId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadBlogPosts(currentPage); })
+                .fail(function() { showToast('Lỗi khi gỡ xuất bản!', 'danger'); });
+        }
+    });
 }
 
 function deletePost(postId) {
-    if (confirm('Bạn có chắc muốn XÓA VĨNH VIỄN bài viết này?\n\nHành động này không thể hoàn tác!')) {
-        $.post('@Url.Action("Delete", "BlogPosts", new { area = "Admin" })', { id: postId })
-            .done(function(res) { alert(res.message); if (res.success) loadBlogPosts(currentPage); })
-            .fail(function() { alert('Lỗi khi xóa bài viết!'); });
-    }
+    showConfirm({
+        title: 'Xóa vĩnh viễn bài viết',
+        message: 'Bạn có chắc muốn XÓA VĨNH VIỄN bài viết này?\nHành động này không thể hoàn tác!',
+        confirmText: 'Xóa vĩnh viễn',
+        variant: 'danger',
+        onConfirm: function() {
+            $.post('@Url.Action("Delete", "BlogPosts", new { area = "Admin" })', { id: postId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadBlogPosts(currentPage); })
+                .fail(function() { showToast('Lỗi khi xóa bài viết!', 'danger'); });
+        }
+    });
 }
 
 function displayPagination(totalPages, currentPage) {

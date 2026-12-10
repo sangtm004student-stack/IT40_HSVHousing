@@ -320,6 +320,7 @@ namespace HSVHousing.Controllers
         public ActionResult DeleteConfirmed(int id)
         {
             Listing listing = db.Listings.Find(id);
+            if (listing == null) return HttpNotFound();
 
             var currentUserId = Convert.ToInt32(Session["UserID"]);
             if (listing.UserID != currentUserId) return new HttpStatusCodeResult(HttpStatusCode.Forbidden);

@@ -60,16 +60,6 @@
             <div class="detail-section-card mb-4">
                 <h3 class="h5 mb-3">Đánh giá từ sinh viên (@Model.Reviews.Count)</h3>
 
-                @* Hiển thị thông báo thành công hoặc lỗi sau khi gửi đánh giá *@
-                @if (TempData["ReviewSuccess"] != null)
-                {
-                    <div class="alert alert-success">@TempData["ReviewSuccess"]</div>
-                }
-                @if (TempData["ReviewError"] != null)
-                {
-                    <div class="alert alert-danger">@TempData["ReviewError"]</div>
-                }
-
                 @* --- FORM ĐỂ VIẾT ĐÁNH GIÁ MỚI --- *@
                 @if (Session["UserID"] != null && (int)Session["RoleID"] == 3) 
                 {

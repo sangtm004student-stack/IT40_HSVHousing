@@ -171,6 +171,7 @@ namespace HSVHousing.Controllers
         public ActionResult DeleteConfirmed(int id)
         {
             RoommatePost post = db.RoommatePosts.Find(id);
+            if (post == null) return HttpNotFound();
             var currentUserId = Convert.ToInt32(Session["UserID"]);
             if (post.UserID != currentUserId)
             {

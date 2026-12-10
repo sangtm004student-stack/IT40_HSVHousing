@@ -117,6 +117,7 @@
             if (!data.replace(/<[^>]*>/g, '').trim()) {
                 e.preventDefault();
                 $('#contentError').removeClass('d-none');
+                showToast('Vui lòng nhập nội dung bài viết.', 'danger');
                 return false;
             }
             $('#contentError').addClass('d-none');

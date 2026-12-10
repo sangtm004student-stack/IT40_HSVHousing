@@ -17,15 +17,6 @@
         }
     </div>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-    }
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-    }
-
     <div class="listing-list-container">
         @if (Model.Any())
         {
@@ -35,7 +26,7 @@
                     @* --- PHẦN HEADER CỦA TIN ĐĂNG --- *@
                     <div class="roommate-post-header">
                         <a href="#" class="roommate-avatar-link">
-                            <img src="@Url.Content(post.User.AvatarPath ?? "~/assets/img/avatar-default.png")" alt="Avatar của @post.User.FullName" class="roommate-post-avatar">
+                            <img src="@Url.Content(post.User.AvatarPath ?? "~/Content/assets/img/student-1.png")" alt="Avatar của @post.User.FullName" class="roommate-post-avatar">
                         </a>
                         <div class="post-meta">
                             <h4 class="h5 listing-title">@post.Title</h4>
@@ -84,7 +75,7 @@
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="postId" value="@post.PostID" />
                                     <div class="comment-form mt-2">
-                                        <img src="@Url.Content(ViewBag.CurrentUserAvatar ?? "~/assets/img/avatar-default.png")" class="comment-avatar" alt="My Avatar">
+                                        <img src="@Url.Content(ViewBag.CurrentUserAvatar ?? "~/Content/assets/img/student-1.png")" class="comment-avatar" alt="My Avatar">
                                         <textarea name="content" class="form-control" rows="1" placeholder="Viết bình luận..."></textarea>
                                         <button type="submit" class="btn btn-sm btn-primary-cta">Gửi</button>
                                     </div>
@@ -137,7 +128,7 @@
             $('.view-more-link').on('click', function (e) {
                 e.preventDefault();
                 var postId = $(this).data('post-id');
-                alert('Sẽ tải thêm bình luận cho bài đăng #' + postId);
+                showToast('Sẽ tải thêm bình luận cho bài đăng #' + postId, 'info');
                 $(this).parent().hide();
             });
 

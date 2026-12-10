@@ -162,11 +162,17 @@ function displayComments(comments) {
 }
 
 function deleteComment(commentId) {
-    if (confirm('Bạn có chắc muốn XÓA bình luận này?\n\nHành động này không thể hoàn tác!')) {
-        $.post('@Url.Action("Delete", "RoommateComments", new { area = "Admin" })', { id: commentId })
-            .done(function(res) { alert(res.message); if (res.success) loadComments(currentPage); })
-            .fail(function() { alert('Lỗi khi xóa bình luận!'); });
-    }
+    showConfirm({
+        title: 'Xóa bình luận',
+        message: 'Bạn có chắc muốn XÓA bình luận này?\nHành động này không thể hoàn tác!',
+        confirmText: 'Xóa bình luận',
+        variant: 'danger',
+        onConfirm: function() {
+            $.post('@Url.Action("Delete", "RoommateComments", new { area = "Admin" })', { id: commentId })
+                .done(function(res) { showToast(res.message, res.success ? 'success' : 'danger'); if (res.success) loadComments(currentPage); })
+                .fail(function() { showToast('Lỗi khi xóa bình luận!', 'danger'); });
+        }
+    });
 }
 
 function displayPagination(totalPages, currentPage) {
